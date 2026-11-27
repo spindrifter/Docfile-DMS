@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docfile DMS — Interactive Screen Presentation</title>
+  
+  <style>
+/* === Self-Contained Offline CSS (Replaces Tailwind CDN) === */
+*, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e2e8f0; }
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+body { margin: 0; line-height: inherit; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; margin: 0; }
+p, figure, blockquote, dl, dd { margin: 0; }
+ol, ul, menu { list-style: none; margin: 0; padding: 0; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+button, input, optgroup, select, textarea { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; }
+button, select { text-transform: none; }
+button, [type='button'], [type='reset'], [type='submit'] { -webkit-appearance: button; background-color: transparent; background-image: none; cursor: pointer; }
+input, textarea, select { background-color: #fff; }
+.hidden { display: none !important; }
+.block { display: block; }
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.grid { display: grid; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-1 { flex: 1 1 0%; }
+.shrink-0 { flex-shrink: 0; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 640px) { .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gap-1 { gap: 0.25rem; }
+.gap-1\.5 { gap: 0.375rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+.space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+.space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+.space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+.p-1 { padding: 0.25rem; }
+.p-1\.5 { padding: 0.375rem; }
+.p-2 { padding: 0.5rem; }
+.p-2\.5 { padding: 0.625rem; }
+.p-3 { padding: 0.75rem; }
+.p-3\.5 { padding: 0.875rem; }
+.p-4 { padding: 1rem; }
+.p-5 { padding: 1.25rem; }
+@media (min-width: 768px) { .md\:p-6 { padding: 1.5rem; } }
+.px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+.px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+.pt-1 { padding-top: 0.25rem; }
+.pt-1\.5 { padding-top: 0.375rem; }
+.pt-2 { padding-top: 0.5rem; }
+.pt-2\.5 { padding-top: 0.625rem; }
+.pt-3 { padding-top: 0.75rem; }
+.pb-1 { padding-bottom: 0.25rem; }
+.pb-4 { padding-bottom: 1rem; }
+.mt-0\.5 { margin-top: 0.125rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-5 { margin-top: 1.25rem; }
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-1\.5 { margin-bottom: 0.375rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.ml-1\.5 { margin-left: 0.375rem; }
+.w-2 { width: 0.5rem; }
+.w-4 { width: 1rem; }
+.w-24 { width: 6rem; }
+.w-full { width: 100%; }
+.min-w-0 { min-width: 0px; }
+.max-w-sm { max-width: 24rem; }
+.max-w-lg { max-width: 32rem; }
+.h-2 { height: 0.5rem; }
+.h-4 { height: 1rem; }
+.min-h-\[68px\] { min-height: 68px; }
+.min-h-\[530px\] { min-height: 530px; }
+.min-h-screen { min-height: 100vh; }
+.max-h-40 { max-height: 10rem; }
+.overflow-y-auto { overflow-y: auto; }
+.relative { position: relative; }
+.fixed { position: fixed; }
+.inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+.bottom-4 { bottom: 1rem; }
+.left-1\/2 { left: 50%; }
+.-translate-x-1\/2 { transform: translateX(-50%); }
+.z-50 { z-index: 50; }
+.text-\[9px\] { font-size: 9px; line-height: 1.2; }
+.text-\[10px\] { font-size: 10px; line-height: 1.3; }
+.text-\[11px\] { font-size: 11px; line-height: 1.35; }
+.text-xs { font-size: 0.75rem; line-height: 1rem; }
+.text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+.text-base { font-size: 1rem; line-height: 1.5rem; }
+.text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+.italic { font-style: italic; }
+.uppercase { text-transform: uppercase; }
+.leading-none { line-height: 1; }
+.leading-snug { line-height: 1.375; }
+.leading-relaxed { line-height: 1.625; }
+.tracking-tight { letter-spacing: -0.025em; }
+.tracking-wide { letter-spacing: 0.025em; }
+.tracking-wider { letter-spacing: 0.05em; }
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.break-all { word-break: break-all; }
+.break-words { overflow-wrap: break-word; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rounded { border-radius: 0.25rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-xl { border-radius: 0.75rem; }
+.rounded-2xl { border-radius: 1rem; }
+.rounded-full { border-radius: 9999px; }
+.border { border-width: 1px; }
+.border-2 { border-width: 2px; }
+.border-t { border-top-width: 1px; }
+.border-b { border-bottom-width: 1px; }
+.border-dashed { border-style: dashed; }
+.bg-white { background-color: #ffffff; }
+.bg-white\/10 { background-color: rgba(255,255,255,0.10); }
+.bg-slate-50 { background-color: #f8fafc; }
+.bg-slate-50\/70 { background-color: rgba(248,250,252,0.7); }
+.bg-slate-100 { background-color: #f1f5f9; }
+.bg-slate-200 { background-color: #e2e8f0; }
+.bg-slate-200\/80 { background-color: rgba(226,232,240,0.8); }
+.bg-slate-400 { background-color: #94a3b8; }
+.bg-slate-600 { background-color: #475569; }
+.bg-slate-900 { background-color: #0f172a; }
+.bg-slate-900\/60 { background-color: rgba(15,23,42,0.6); }
+.bg-blue-50 { background-color: #eff6ff; }
+.bg-blue-100 { background-color: #dbeafe; }
+.bg-blue-600 { background-color: #2563eb; }
+.bg-amber-50 { background-color: #fffbeb; }
+.bg-amber-100 { background-color: #fef3c7; }
+.bg-amber-200 { background-color: #fde68a; }
+.bg-amber-200\/80 { background-color: rgba(253,230,138,0.8); }
+.bg-amber-500 { background-color: #f59e0b; }
+.bg-amber-600 { background-color: #d97706; }
+.bg-emerald-50 { background-color: #ecfdf5; }
+.bg-emerald-100 { background-color: #d1fae5; }
+.bg-emerald-500 { background-color: #10b981; }
+.bg-emerald-500\/20 { background-color: rgba(16,185,129,0.2); }
+.bg-emerald-600 { background-color: #059669; }
+.bg-emerald-900\/70 { background-color: rgba(6,78,59,0.7); }
+.bg-red-50 { background-color: #fef2f2; }
+.text-white { color: #ffffff; }
+.text-white\/80 { color: rgba(255,255,255,0.8); }
+.text-white\/95 { color: rgba(255,255,255,0.95); }
+.text-slate-300 { color: #cbd5e1; }
+.text-slate-400 { color: #94a3b8; }
+.text-slate-500 { color: #64748b; }
+.text-slate-600 { color: #475569; }
+.text-slate-700 { color: #334155; }
+.text-slate-800 { color: #1e293b; }
+.text-slate-900 { color: #0f172a; }
+.text-blue-300 { color: #93c5fd; }
+.text-blue-600 { color: #2563eb; }
+.text-blue-700 { color: #1d4ed8; }
+.text-blue-800 { color: #1e40af; }
+.text-amber-600 { color: #d97706; }
+.text-amber-700 { color: #b45309; }
+.text-amber-800 { color: #92400e; }
+.text-amber-900 { color: #78350f; }
+.text-amber-950 { color: #451a03; }
+.text-emerald-200 { color: #a7f3d0; }
+.text-emerald-300 { color: #6ee7b7; }
+.text-emerald-700 { color: #047857; }
+.text-emerald-800 { color: #065f46; }
+.text-emerald-900 { color: #064e3b; }
+.text-red-600 { color: #dc2626; }
+.text-red-800 { color: #991b1b; }
+.border-slate-100 { border-color: #f1f5f9; }
+.border-slate-200 { border-color: #e2e8f0; }
+.border-slate-200\/80 { border-color: rgba(226,232,240,0.8); }
+.border-slate-300 { border-color: #cbd5e1; }
+.border-slate-900 { border-color: #0f172a; }
+.border-blue-200 { border-color: #bfdbfe; }
+.border-blue-400 { border-color: #60a5fa; }
+.border-blue-600 { border-color: #2563eb; }
+.border-amber-200 { border-color: #fde68a; }
+.border-amber-300 { border-color: #fcd34d; }
+.border-emerald-200 { border-color: #a7f3d0; }
+.border-emerald-600 { border-color: #059669; }
+.border-red-200 { border-color: #fecaca; }
+.shadow-sm { box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); }
+.shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
+.shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+.opacity-0 { opacity: 0; }
+.opacity-100 { opacity: 1; }
+.pointer-events-none { pointer-events: none; }
+.transition { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+.animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.placeholder\:text-slate-400::placeholder { color: #94a3b8; }
+.focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+.focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(59,130,246,0.5); }
+.hover\:bg-slate-50:hover { background-color: #f8fafc; }
+.hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+.hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+.hover\:bg-slate-800:hover { background-color: #1e293b; }
+.hover\:bg-blue-100:hover { background-color: #dbeafe; }
+.hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+.hover\:bg-amber-100:hover { background-color: #fef3c7; }
+.hover\:bg-amber-300:hover { background-color: #fcd34d; }
+.hover\:bg-white\/20:hover { background-color: rgba(255,255,255,0.2); }
+.hover\:border-blue-500:hover { border-color: #3b82f6; }
+.hover\:border-slate-400:hover { border-color: #94a3b8; }
+.hover\:text-slate-900:hover { color: #0f172a; }
+.hover\:text-white:hover { color: #ffffff; }
+.hover\:underline:hover { text-decoration: underline; }
+.disabled\:cursor-not-allowed:disabled { cursor: not-allowed; }
+.max-w-md { max-width: 28rem; }
+.min-h-\[520px\] { min-height: 520px; }
+.mt-2\.5 { margin-top: 0.625rem; }
+.mt-6 { margin-top: 1.5rem; }
+.text-slate-100 { color: #f1f5f9; }
+@media (min-width: 768px) { .md\:text-xl { font-size: 1.25rem; line-height: 1.75rem; } }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f9fa;
+      color: #0f172a;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 375px;
+      background: #ffffff;
+      border: 2.5px solid #0f172a;
+      border-radius: 34px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.1);
+      overflow: visible;
+      position: relative;
+    }
+    .phone-inner {
+      border-radius: 31px;
+      overflow: hidden;
+      background: #ffffff;
+      position: relative;
+    }
+    .phone-notch {
+      width: 110px;
+      height: 18px;
+      background: #0f172a;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      margin: 0 auto 6px auto;
+    }
+    .phone-frame,
+    .phone-frame * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .hotspot {
+      position: relative;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .hotspot.active-action,
+    .hotspot[data-tone="action"]:hover {
+      border-color: #2563eb;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .hotspot.active-verify,
+    .hotspot[data-tone="verify"]:hover {
+      border-color: #d97706;
+      background-color: #fffbeb !important;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+    }
+    .hotspot.active-locked,
+    .hotspot[data-tone="locked"]:hover {
+      border-color: #059669;
+      background-color: #ecfdf5 !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+    .hotspot.active-help,
+    .hotspot[data-tone="help"]:hover {
+      border-color: #475569;
+      background-color: #f1f5f9 !important;
+      box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.16);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .field-popover {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+    .field-popover.tone-action { background: #1e3a8a; }
+    .field-popover.tone-verify { background: #78350f; }
+    .field-popover.tone-locked { background: #064e3b; }
+    .field-popover.tone-help   { background: #0f172a; }
+    .field-popover.hidden-pop {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+    }
+  
+    /* === Light Mode: Graduated Peach + Soft Vignette (Cards Let Peach Through) === */
+    body {
+      background:
+        radial-gradient(ellipse at center, rgba(255, 245, 238, 0.32) 0%, rgba(190, 105, 85, 0.28) 100%),
+        linear-gradient(180deg, #D4816C 0%, #EAB5A3 50%, #F7DDD2 100%) fixed !important;
+      color: #1F1412 !important;
+    }
+    .phone-frame { background: rgba(255, 255, 255, 0.20) !important; border-color: rgba(74, 53, 49, 0.55) !important; }
+    .phone-inner { background: transparent !important; }
+    .phone-notch { background: #1F1412 !important; }
+    .bg-white { background-color: rgba(255, 255, 255, 0.24) !important; }
+    .bg-slate-50, .bg-slate-50\/70 { background-color: rgba(255, 255, 255, 0.32) !important; }
+    .text-slate-900, .text-slate-800 { color: #1F1412 !important; }
+    .text-slate-700, .text-slate-600 { color: #3D2824 !important; }
+    .border-slate-200, .border-slate-300, .hotspot { border-color: rgba(120, 60, 45, 0.28) !important; }
+    .screen-tab.bg-slate-900 { background-color: #111827 !important; border-color: #111827 !important; color: #F59E0B !important; }
+
+    /* === Dark Mode: Graduated Deep Teal + Soft Vignette + White/Sea-Mist (Zero Red) === */
+    body.dark-mode {
+      background:
+        radial-gradient(ellipse at center, rgba(44, 125, 148, 0.25) 0%, rgba(6, 26, 34, 0.50) 100%),
+        linear-gradient(180deg, #092732 0%, #164D5E 50%, #277389 100%) fixed !important;
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .phone-frame { background: rgba(8, 35, 45, 0.30) !important; border-color: #5AB0C7 !important; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important; }
+    body.dark-mode .phone-inner { background: transparent !important; }
+    body.dark-mode .phone-notch { background: #061A22 !important; }
+    body.dark-mode .bg-white { background-color: rgba(8, 35, 45, 0.32) !important; }
+    body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-50\/70 { background-color: rgba(8, 35, 45, 0.42) !important; }
+    body.dark-mode .bg-slate-100 { background-color: rgba(8, 35, 45, 0.50) !important; }
+    body.dark-mode .bg-slate-200 { background-color: rgba(27, 90, 110, 0.55) !important; }
+    body.dark-mode .text-slate-900, body.dark-mode .text-slate-800 { color: #FFFFFF !important; }
+    body.dark-mode .text-slate-700, body.dark-mode .text-slate-600 { color: #E2F4F0 !important; }
+    body.dark-mode .text-slate-500, body.dark-mode .text-slate-400 { color: #CBE4EC !important; }
+    body.dark-mode .border-slate-200, body.dark-mode .border-slate-300, body.dark-mode .border-slate-100, body.dark-mode .hotspot { border-color: rgba(169, 210, 202, 0.32) !important; }
+    body.dark-mode .bg-blue-100 { background-color: rgba(8, 35, 45, 0.55) !important; } body.dark-mode .text-blue-800 { color: #BAE6FD !important; }
+    body.dark-mode .bg-amber-100 { background-color: rgba(45, 35, 16, 0.65) !important; } body.dark-mode .text-amber-800 { color: #FDE68A !important; }
+    body.dark-mode .bg-emerald-100 { background-color: rgba(13, 40, 30, 0.65) !important; } body.dark-mode .text-emerald-800 { color: #A7F3D0 !important; }
+    body.dark-mode .bg-blue-50 { background-color: rgba(8, 35, 45, 0.45) !important; } body.dark-mode .text-blue-700 { color: #BAE6FD !important; }
+    body.dark-mode .bg-amber-50 { background-color: rgba(45, 35, 16, 0.55) !important; } body.dark-mode .text-amber-700 { color: #FDE68A !important; }
+    body.dark-mode .bg-emerald-50 { background-color: rgba(13, 40, 30, 0.55) !important; } body.dark-mode .text-emerald-700 { color: #A7F3D0 !important; }
+    body.dark-mode .bg-red-50 { background-color: rgba(8, 35, 45, 0.48) !important; }
+    body.dark-mode .text-red-600, body.dark-mode .text-red-800 { color: #FFFFFF !important; }
+    body.dark-mode .border-red-200 { border-color: rgba(255, 255, 255, 0.45) !important; }
+    body.dark-mode .hotspot.active-action, body.dark-mode .hotspot[data-tone="action"]:hover { background-color: rgba(8, 35, 45, 0.60) !important; border-color: #93C5FD !important; }
+    body.dark-mode .hotspot.active-verify, body.dark-mode .hotspot[data-tone="verify"]:hover { background-color: rgba(45, 35, 16, 0.60) !important; border-color: #FBBF24 !important; }
+    body.dark-mode .hotspot.active-locked, body.dark-mode .hotspot[data-tone="locked"]:hover { background-color: rgba(13, 40, 30, 0.60) !important; border-color: #4ADE80 !important; }
+    body.dark-mode .hotspot.active-help, body.dark-mode .hotspot[data-tone="help"]:hover { background-color: rgba(23, 75, 94, 0.60) !important; border-color: #FFFFFF !important; }
+    body.dark-mode .screen-tab.bg-slate-900 { background-color: #FBBF24 !important; border-color: #FBBF24 !important; color: #08232D !important; }
+    .theme-toggle-btn {
+      margin-top: 8px; padding: 4px 12px; font-size: 12px; font-weight: 600;
+      border-radius: 999px; border: 1.5px solid currentColor;
+      background: rgba(255, 255, 255, 0.14); color: inherit; cursor: pointer;
+    }
+</style>
+</head>
+<body class="dark-mode min-h-screen p-4 md:p-6 flex flex-col items-center">
+  <div class="w-full max-w-md">
+    <!-- Minimal Presentation Header -->
+    <header class="text-center mb-3">
+      <h1 class="text-lg md:text-xl font-bold tracking-tight text-slate-900">Docfile DMS — Interactive Screen</h1>
+      <p class="text-xs text-slate-600 mt-1">Touch or hover any field you want explained.</p>
+      <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"><span class="w-2 h-2 rounded-full bg-blue-600"></span>Action</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-600"></span>Verify</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Locked</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-800"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Info</span>
+      </div>
+    <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">☀ Light Mode</button>
+</header>
+
+    <!-- Screen Selector Tabs -->
+    <nav class="grid grid-cols-4 gap-1.5 mb-4" aria-label="Screen Selector">
+      <button data-screen="0" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-slate-900 text-white border-slate-900">
+        1. Home
+      </button>
+      <button data-screen="1" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+        2. Intake
+      </button>
+      <button data-screen="2" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+        3. Search
+      </button>
+      <button data-screen="3" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">
+        4. Admin
+      </button>
+    </nav>
+
+    <!-- Screen Intro Above Mobile -->
+    <div id="screenIntro" class="mb-3 px-1 text-center"></div>
+
+    <!-- Centered Mobile Wireframe -->
+    <div class="flex justify-center" id="phoneTopAnchor">
+      <div class="phone-frame" id="phoneFrame">
+        <div class="phone-inner">
+          <div class="phone-notch"></div>
+          <div id="phoneScreenContent" class="px-4 pb-4 pt-1 min-h-[520px] flex flex-col justify-between relative">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Floating Colour-Coded Pop-Up Box Inside Phone -->
+          <div id="fieldPopover" class="field-popover tone-help hidden-pop" role="dialog" aria-live="polite">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="popoverBadge" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider"></span>
+                <span id="popoverTitle" class="text-xs font-bold text-white"></span>
+              </div>
+              <button id="closePopoverBtn" type="button" class="text-white/70 hover:text-white text-xs leading-none px-1" aria-label="Close">✕</button>
+            </div>
+            <p id="popoverBody" class="text-xs text-white/95 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chronological Field List Beneath Mobile -->
+    <section class="mt-6 bg-white border border-slate-200 rounded-2xl p-4" aria-label="Field-by-Field Walkthrough">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Field-by-Field Order (Tap Any Item to Locate)</p>
+      <div id="chronoList" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const TONE_META = {
+      action: {
+        label: "Action",
+        badgeClass: "bg-blue-200 text-blue-950",
+        listBadgeClass: "bg-blue-100 text-blue-800",
+        listActiveBorder: "border-blue-600",
+        listActiveBg: "bg-blue-50"
+      },
+      verify: {
+        label: "Verify",
+        badgeClass: "bg-amber-200 text-amber-950",
+        listBadgeClass: "bg-amber-100 text-amber-800",
+        listActiveBorder: "border-amber-600",
+        listActiveBg: "bg-amber-50"
+      },
+      locked: {
+        label: "Locked",
+        badgeClass: "bg-emerald-200 text-emerald-950",
+        listBadgeClass: "bg-emerald-100 text-emerald-800",
+        listActiveBorder: "border-emerald-600",
+        listActiveBg: "bg-emerald-50"
+      },
+      help: {
+        label: "Info",
+        badgeClass: "bg-slate-200 text-slate-900",
+        listBadgeClass: "bg-slate-200 text-slate-800",
+        listActiveBorder: "border-slate-600",
+        listActiveBg: "bg-slate-100"
+      }
+    };
+
+    const SCREENS = [
+      {
+        id: 0,
+        title: "Step 1: Home & Priority Cards",
+        intro: "Check urgent tasks in seconds. Tap with one thumb to update status or start a voice note.",
+        fields: {
+          s1_sync: {
+            tone: "locked",
+            title: "Docfile DMS & Synced Pill",
+            explain: "Shows the app title and live connection status (Synced, Offline, or Pending)."
+          },
+          s1_header: {
+            tone: "help",
+            title: "Priority Actions 4/4 Header",
+            explain: "Shows how many starred priority cards are pinned on your Home screen."
+          },
+          s1_overflow: {
+            tone: "verify",
+            title: "Overflow Alert (+3 more waiting)",
+            explain: "Appears when more than four urgent tasks wait. Tap it to see the rest."
+          },
+          s1_cards: {
+            tone: "action",
+            title: "Priority Cards, Drive Star & Status Pill",
+            explain: "Shows each 21-character filename, Drive Star pin, and Status pill. Tap any card to update status or open the Google Doc."
+          },
+          s1_nav: {
+            tone: "action",
+            title: "Bottom Tab Bar (Home | Intake | Search)",
+            explain: "Switches between screens with one tap. Document Controller also sees an Admin tab."
+          },
+          s1_mic: {
+            tone: "action",
+            title: "Floating Mic Button",
+            explain: "Starts a new file immediately with one thumb, jumping straight to Voice Intake."
+          }
+        },
+        render: () => `
+          <div class="space-y-2.5">
+            <div data-field="s1_sync" class="hotspot px-3 py-2 flex items-center justify-between bg-white">
+              <span class="text-xs font-bold text-slate-900">Docfile DMS</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full border border-emerald-600 text-emerald-700 bg-emerald-50">Synced</span>
+            </div>
+
+            <div data-field="s1_header" class="hotspot px-3 py-2 flex items-center justify-between bg-white">
+              <span class="text-sm font-bold text-slate-900">Priority Actions</span>
+              <span class="text-xs font-semibold text-slate-600">4 / 4</span>
+            </div>
+
+            <div data-field="s1_overflow" class="hotspot px-3 py-2 bg-amber-50 border-amber-300 flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-900">+3 more waiting — View all</span>
+              <span class="text-xs text-amber-800">→</span>
+            </div>
+
+            <div data-field="s1_cards" class="hotspot p-3 bg-white space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="mono text-xs font-bold text-slate-900">PwEsCoSCRv1_001</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-amber-500 text-sm">★</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-100 text-sky-800">WIP</span>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-snug">Castilian voice script review due Friday for Module 1.</p>
+              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                <span>Card 2: DmEnPrdv1_014 ★</span>
+                <span>REV</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-2 border-t border-slate-200 relative">
+            <div data-field="s1_mic" class="hotspot absolute -top-11 right-1 w-11 h-11 rounded-full bg-slate-900 text-white flex items-center justify-center shadow-md border-slate-900" title="Voice Intake">
+              <span class="text-base">🎙️</span>
+            </div>
+            <div data-field="s1_nav" class="hotspot px-3 py-2 flex items-center justify-around text-xs font-semibold bg-slate-50">
+              <span class="text-slate-900 underline">Home</span>
+              <span class="text-slate-500">Intake</span>
+              <span class="text-slate-500">Search</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 1,
+        title: "Step 2: Automated Voice Intake",
+        intro: "Build a standard filename and voice summary without typing. Tap top to bottom, then speak.",
+        fields: {
+          s2_preview: {
+            tone: "locked",
+            title: "Sticky Filename Preview Bar",
+            explain: "Stays pinned at the top and builds your 21-character filename plus unlimited Unique ID automatically."
+          },
+          s2_project: {
+            tone: "action",
+            title: "Project Dropdown",
+            explain: "Picks the active project code, or skips it for internal company files."
+          },
+          s2_dept: {
+            tone: "action",
+            title: "Department Dropdown",
+            explain: "Sets the owning department and automatically filters valid Document Types below."
+          },
+          s2_doctype: {
+            tone: "action",
+            title: "DocType (Filtered) Dropdown",
+            explain: "Shows only Document Types allowed for the chosen Department."
+          },
+          s2_subject: {
+            tone: "action",
+            title: "Subject (1-Word) Dropdown",
+            explain: "Picks a single-word topic for fast search cards with zero overlap."
+          },
+          s2_summary: {
+            tone: "verify",
+            title: "Voice Summary (0 / 512) Box",
+            explain: "Holds your spoken or typed note up to 512 characters and mirrors it to Google Drive."
+          },
+          s2_dictate: {
+            tone: "action",
+            title: "Tap to Dictate Button",
+            explain: "Starts voice dictation so you can speak your summary hands-free."
+          },
+          s2_create: {
+            tone: "locked",
+            title: "Create & File Button",
+            explain: "Saves the record to Google Drive, or queues it offline on your device until you reconnect."
+          }
+        },
+        render: () => `
+          <div class="space-y-2">
+            <div data-field="s2_preview" class="hotspot px-3 py-2 bg-slate-900 text-white border-slate-900 flex items-center justify-between">
+              <span class="mono text-xs font-bold">Preview: PwEsCoSCRv1_001</span>
+              <span class="text-[10px] text-slate-300">15/21</span>
+            </div>
+
+            <div data-field="s2_project" class="hotspot px-3 py-2 bg-white flex items-center justify-between text-xs">
+              <span>Project</span>
+              <span class="text-slate-400">▾</span>
+            </div>
+
+            <div data-field="s2_dept" class="hotspot px-3 py-2 bg-white flex items-center justify-between text-xs">
+              <span>Department</span>
+              <span class="text-slate-400">▾</span>
+            </div>
+
+            <div data-field="s2_doctype" class="hotspot px-3 py-2 bg-white flex items-center justify-between text-xs">
+              <span>DocType (Filtered)</span>
+              <span class="text-slate-400">▾</span>
+            </div>
+
+            <div data-field="s2_subject" class="hotspot px-3 py-2 bg-white flex items-center justify-between text-xs">
+              <span>Subject (1-Word)</span>
+              <span class="text-slate-400">▾</span>
+            </div>
+
+            <div data-field="s2_summary" class="hotspot p-2.5 bg-white min-h-[76px]">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                <span>Voice Summary</span>
+                <span>0 / 512</span>
+              </div>
+              <p class="text-[11px] text-slate-400 italic">Speak or type your summary note here...</p>
+            </div>
+
+            <div data-field="s2_dictate" class="hotspot px-3 py-2.5 bg-slate-50 flex items-center justify-center gap-2 text-xs font-bold text-slate-900">
+              <span>🎙️</span>
+              <span>Tap to Dictate</span>
+            </div>
+
+            <div data-field="s2_create" class="hotspot px-3 py-2.5 bg-slate-900 text-white border-slate-900 text-center text-xs font-bold">
+              Create &amp; File
+            </div>
+          </div>
+          <div></div>
+        `
+      },
+      {
+        id: 2,
+        title: "Step 3: Search & Management Counts",
+        intro: "Ask plain-English questions or search keywords. Read short Management Summaries first.",
+        fields: {
+          s3_bar: {
+            tone: "action",
+            title: "Search & Question Bar",
+            explain: "Accepts typed or spoken plain-English questions, keywords, IDs, or tags."
+          },
+          s3_toggle: {
+            tone: "action",
+            title: "Summaries First (SUM) Toggle",
+            explain: "Keeps short Management Summaries at the top ahead of long technical specs."
+          },
+          s3_answer: {
+            tone: "locked",
+            title: "Instant Answer Card",
+            explain: "Shows live operational counts and totals directly above the file list."
+          },
+          s3_results: {
+            tone: "help",
+            title: "Document Result Cards & Open Doc",
+            explain: "Lists matching files with their SUM badge and one-tap button to open the Google Doc."
+          }
+        },
+        render: () => `
+          <div class="space-y-3">
+            <div data-field="s3_bar" class="hotspot px-3 py-2.5 bg-white flex items-center justify-between">
+              <span class="text-xs text-slate-700">How many quotes?</span>
+              <span class="text-sm">🎙️</span>
+            </div>
+
+            <div data-field="s3_toggle" class="hotspot px-3 py-1.5 bg-slate-50 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">Summaries First (SUM)</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">ON</span>
+            </div>
+
+            <div data-field="s3_answer" class="hotspot p-3.5 bg-slate-900 text-white border-slate-900 text-center">
+              <p class="text-base font-bold">12 Quotes Sent</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">(This Month)</p>
+            </div>
+
+            <div data-field="s3_results" class="hotspot p-3 bg-white space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="mono text-xs font-bold text-slate-900">DmEnSUMv1_008</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200 text-slate-800">SUM</span>
+                </div>
+                <span class="px-2 py-1 text-[10px] font-semibold rounded border border-slate-300">Open Doc</span>
+              </div>
+              <div class="border-t border-slate-100 pt-2 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="mono text-xs font-bold text-slate-900">DmEnQTEv1_021</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-slate-200 text-slate-800">SUM</span>
+                </div>
+                <span class="px-2 py-1 text-[10px] font-semibold rounded border border-slate-300">Open Doc</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2 border-t border-slate-200">
+            <div class="px-3 py-2 flex items-center justify-around text-xs font-semibold bg-slate-50 rounded-lg">
+              <span class="text-slate-500">Home</span>
+              <span class="text-slate-500">Intake</span>
+              <span class="text-slate-900 underline">Search</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: "Step 4: Controlled Transfers & Vault",
+        intro: "Move files safely between departments and track overdue work. Visible only to the Document Controller.",
+        fields: {
+          s4_kpi: {
+            tone: "verify",
+            title: "KPI Boxes (Overdue | Review | Active)",
+            explain: "Shows live system-wide counts for overdue tasks, pending reviews, and active files."
+          },
+          s4_dept: {
+            tone: "action",
+            title: "New Dept Dropdown",
+            explain: "Selects the receiving department for a file transfer and checks valid DocTypes."
+          },
+          s4_reason: {
+            tone: "action",
+            title: "Transfer Reason (Required) Box",
+            explain: "Forces a short explanation before any move can run."
+          },
+          s4_preview: {
+            tone: "locked",
+            title: "Preview Line (Unique ID Locked)",
+            explain: "Updates the Department code while keeping the unlimited Unique ID locked forever."
+          },
+          s4_execute: {
+            tone: "locked",
+            title: "Execute Transfer Button",
+            explain: "Renames the file in Google Drive and writes the move to history."
+          },
+          s4_audit: {
+            tone: "locked",
+            title: "Audit Trail Log",
+            explain: "Records who moved the file, when it moved, and why—nothing can erase it."
+          },
+          s4_vault: {
+            tone: "help",
+            title: "Phase 2 Role-Based Vault Badge",
+            explain: "Reserves encrypted on-device storage for HR, legal, and payroll files with Department Head permissions."
+          }
+        },
+        render: () => `
+          <div class="space-y-2">
+            <div class="text-center text-xs font-bold text-slate-900 pb-1 border-b border-slate-200">Controller Admin</div>
+
+            <div data-field="s4_kpi" class="hotspot p-2 bg-white grid grid-cols-3 gap-1.5 text-center">
+              <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                <div class="text-[10px] text-slate-500">Overdue</div>
+                <div class="text-xs font-bold text-red-600">3</div>
+              </div>
+              <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                <div class="text-[10px] text-slate-500">Review</div>
+                <div class="text-xs font-bold text-amber-600">5</div>
+              </div>
+              <div class="p-1.5 rounded bg-slate-50 border border-slate-200">
+                <div class="text-[10px] text-slate-500">Active</div>
+                <div class="text-xs font-bold text-slate-900">42</div>
+              </div>
+            </div>
+
+            <div data-field="s4_dept" class="hotspot px-3 py-1.5 bg-white flex items-center justify-between text-xs">
+              <span>New Dept: Marketing (Mk)</span>
+              <span class="text-slate-400">▾</span>
+            </div>
+
+            <div data-field="s4_reason" class="hotspot px-3 py-2 bg-white text-[11px] text-slate-500">
+              Transfer Reason (Required)
+            </div>
+
+            <div data-field="s4_preview" class="hotspot px-3 py-1.5 bg-blue-50 text-xs font-semibold text-blue-900">
+              <span class="mono">Preview: PwEsMkSCRv1_001</span>
+            </div>
+
+            <div data-field="s4_execute" class="hotspot px-3 py-2 bg-slate-900 text-white border-slate-900 text-center text-xs font-bold">
+              Execute Transfer
+            </div>
+
+            <div data-field="s4_audit" class="hotspot p-2.5 bg-white">
+              <div class="text-[11px] font-bold text-slate-800 mb-0.5">Audit Trail Log</div>
+              <p class="mono text-[10px] text-slate-500">11-20 • S • Co→Mk • Handover</p>
+            </div>
+
+            <div data-field="s4_vault" class="hotspot px-3 py-2 bg-slate-100 flex items-center justify-between text-xs font-semibold text-slate-800">
+              <span>Phase 2 Role-Based Vault</span>
+              <span>🔒</span>
+            </div>
+          </div>
+          <div></div>
+        `
+      }
+    ];
+
+    let currentScreenIdx = 0;
+    let activeFieldId = null;
+
+    const screenIntroEl = document.getElementById("screenIntro");
+    const phoneContentEl = document.getElementById("phoneScreenContent");
+    const phoneInnerEl = document.querySelector(".phone-inner");
+    const popoverEl = document.getElementById("fieldPopover");
+    const popoverBadgeEl = document.getElementById("popoverBadge");
+    const popoverTitleEl = document.getElementById("popoverTitle");
+    const popoverBodyEl = document.getElementById("popoverBody");
+    const chronoListEl = document.getElementById("chronoList");
+    const phoneTopAnchorEl = document.getElementById("phoneTopAnchor");
+
+    function clearToneClasses(el) {
+      el.classList.remove(
+        "active-action", "active-verify", "active-locked", "active-help",
+        "border-blue-600", "bg-blue-50",
+        "border-amber-600", "bg-amber-50",
+        "border-emerald-600", "bg-emerald-50",
+        "border-slate-600", "bg-slate-100"
+      );
+    }
+
+    function hidePopover() {
+      activeFieldId = null;
+      popoverEl.classList.add("hidden-pop");
+      phoneContentEl.querySelectorAll(".hotspot").forEach(clearToneClasses);
+      chronoListEl.querySelectorAll("button").forEach(btn => {
+        clearToneClasses(btn);
+        btn.classList.add("border-slate-200", "bg-slate-50");
+      });
+    }
+
+    function showPopoverFor(el, fid) {
+      const screen = SCREENS[currentScreenIdx];
+      const info = screen.fields[fid];
+      if (!info) return;
+
+      const tone = info.tone || "help";
+      const meta = TONE_META[tone];
+      activeFieldId = fid;
+
+      phoneContentEl.querySelectorAll(".hotspot").forEach(item => {
+        clearToneClasses(item);
+        if (item.getAttribute("data-field") === fid) {
+          item.classList.add("active-" + tone);
+        }
+      });
+
+      chronoListEl.querySelectorAll("button").forEach(btn => {
+        clearToneClasses(btn);
+        const match = btn.getAttribute("data-field") === fid;
+        if (match) {
+          btn.classList.remove("border-slate-200", "bg-slate-50");
+          btn.classList.add(meta.listActiveBorder, meta.listActiveBg);
+        } else {
+          btn.classList.add("border-slate-200", "bg-slate-50");
+        }
+      });
+
+      popoverEl.classList.remove("tone-action", "tone-verify", "tone-locked", "tone-help");
+      popoverEl.classList.add("tone-" + tone);
+      popoverBadgeEl.className = "px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider " + meta.badgeClass;
+      popoverBadgeEl.textContent = meta.label;
+      popoverTitleEl.textContent = info.title;
+      popoverBodyEl.textContent = info.explain;
+      popoverEl.classList.remove("hidden-pop");
+
+      const innerRect = phoneInnerEl.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const popHeight = popoverEl.offsetHeight || 86;
+      const spaceBelow = innerRect.bottom - elRect.bottom;
+
+      let topPos;
+      if (spaceBelow >= popHeight + 16) {
+        topPos = (elRect.bottom - innerRect.top) + 8;
+      } else {
+        topPos = Math.max(12, (elRect.top - innerRect.top) - popHeight - 8);
+      }
+      popoverEl.style.top = topPos + "px";
+    }
+
+    function renderScreen() {
+      const screen = SCREENS[currentScreenIdx];
+      screenIntroEl.innerHTML = `
+        <h2 class="text-sm font-bold text-slate-900">${screen.title}</h2>
+        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${screen.intro}</p>
+      `;
+      phoneContentEl.innerHTML = screen.render();
+      chronoListEl.innerHTML = Object.entries(screen.fields).map(([fid, info], idx) => {
+        const tone = info.tone || "help";
+        const meta = TONE_META[tone];
+        return `
+          <button type="button" data-field="${fid}" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-slate-400 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${meta.listBadgeClass}">${meta.label}</span>
+                <span class="text-xs font-bold text-slate-900">${idx + 1}. ${info.title}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-blue-600 shrink-0">Locate ↑</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${info.explain}</p>
+          </button>
+        `;
+      }).join("");
+
+      chronoListEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const fid = btn.getAttribute("data-field");
+          const targetEl = phoneContentEl.querySelector('[data-field="' + fid + '"]');
+          if (!targetEl) return;
+          phoneTopAnchorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => {
+            showPopoverFor(targetEl, fid);
+          }, 180);
+        });
+      });
+
+      hidePopover();
+
+      phoneContentEl.querySelectorAll(".hotspot").forEach(el => {
+        const fid = el.getAttribute("data-field");
+        const info = screen.fields[fid];
+        if (info && info.tone) {
+          el.setAttribute("data-tone", info.tone);
+        }
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (activeFieldId === fid) {
+            hidePopover();
+          } else {
+            showPopoverFor(el, fid);
+          }
+        });
+        if (window.matchMedia("(hover: hover)").matches) {
+          el.addEventListener("mouseenter", () => {
+            showPopoverFor(el, fid);
+          });
+        }
+      });
+
+      document.querySelectorAll(".screen-tab").forEach((tab, idx) => {
+        if (idx === currentScreenIdx) {
+          tab.className = "screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-slate-900 text-white border-slate-900";
+        } else {
+          tab.className = "screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-semibold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100";
+        }
+      });
+    }
+
+    document.getElementById("closePopoverBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      hidePopover();
+    });
+
+    document.addEventListener("click", () => {
+      hidePopover();
+    });
+
+    phoneInnerEl.addEventListener("mouseleave", () => {
+      hidePopover();
+    });
+
+    phoneInnerEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+    });
+
+    document.querySelectorAll(".screen-tab").forEach(tab => {
+      tab.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentScreenIdx = Number(tab.getAttribute("data-screen"));
+        renderScreen();
+      });
+    });
+
+    renderScreen();
+  </script>
+
+<script>
+function toggleTheme() {
+  const isDark = document.body.classList.toggle('dark-mode');
+  document.getElementById('themeToggleBtn').textContent = isDark ? '☀ Light Mode' : '🌙 Dark Mode';
+}
+</script>
+</body>
+</html>
