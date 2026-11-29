@@ -96,6 +96,96 @@
     .toast-bar {
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
+
+    /* Corporate Apricot Day Mode (Default) */
+    body {
+      background: linear-gradient(180deg, #DF9E7E 0%, #EDC0A9 50%, #F8E2D4 100%) fixed !important;
+      color: #1F1412 !important;
+    }
+    body .bg-white {
+      background-color: #FFF9F6 !important;
+      color: #1F1412 !important;
+    }
+    body .bg-slate-50,
+    body .bg-slate-100 {
+      background-color: #FBF1EB !important;
+      color: #1F1412 !important;
+    }
+    body .bg-slate-200\/80 {
+      background-color: #EBC8B6 !important;
+    }
+    body .text-slate-900,
+    body .text-slate-800 {
+      color: #1F1412 !important;
+    }
+    body .text-slate-700,
+    body .text-slate-600 {
+      color: #3B2824 !important;
+    }
+    body .text-slate-500 {
+      color: #5C403A !important;
+    }
+    body .text-blue-600 {
+      color: #8C2D19 !important;
+    }
+    body .border-slate-200,
+    body .border-slate-300 {
+      border-color: #DFC0B0 !important;
+    }
+    body .theme-toggle-btn {
+      background-color: #1F1412 !important;
+      color: #F8E2D4 !important;
+      border: 1px solid #8C2D19 !important;
+    }
+
+    /* Corporate Deep Teal + Sea-Mist Night Mode */
+    body.dark-mode {
+      background: linear-gradient(180deg, #0D3442 0%, #1B5A6E 50%, #2C7D94 100%) fixed !important;
+      color: #F8FAFC !important;
+    }
+    body.dark-mode header h1,
+    body.dark-mode h2,
+    body.dark-mode h3 {
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .text-slate-900 { color: #F8FAFC !important; }
+    body.dark-mode .text-slate-800 { color: #E2F4F0 !important; }
+    body.dark-mode .text-slate-700 { color: #D6EFEA !important; }
+    body.dark-mode .text-slate-600 { color: #CBE4EC !important; }
+    body.dark-mode .text-slate-500 { color: #A9D2CA !important; }
+    body.dark-mode .text-blue-600 { color: #FBBF24 !important; }
+    body.dark-mode .bg-white {
+      background-color: #123F4F !important;
+      color: #F8FAFC !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-100 {
+      background-color: #0D2F3B !important;
+      color: #D6EFEA !important;
+    }
+    body.dark-mode .bg-slate-200\/80 {
+      background-color: #0B2833 !important;
+    }
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-300 {
+      border-color: #3E8FA6 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode textarea,
+    body.dark-mode select {
+      background-color: #08232D !important;
+      color: #F8FAFC !important;
+      border-color: #3E8FA6 !important;
+    }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #94B8C2 !important;
+    }
+    body.dark-mode .theme-toggle-btn {
+      background-color: #08232D !important;
+      color: #FBBF24 !important;
+      border: 1px solid #3E8FA6 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen px-3 py-4 md:p-6 flex flex-col items-center">
@@ -107,10 +197,10 @@
           <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Docfile DMS <span class="text-blue-600">v3DS</span></h1>
           <p class="text-xs text-slate-500">Dogfood Prototype &amp; 4-Colour Walkthrough</p>
         </div>
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <div class="flex items-center gap-1.5"><button id="themeToggleBtn" type="button" class="theme-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-bold">🌙 Night</button><span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="syncStatusText">IndexedDB Ready</span>
-        </span>
+        </span></div>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/80 rounded-2xl" role="tablist" aria-label="Workspace Mode">
@@ -604,7 +694,7 @@
       filterDocType: null,
       sumFirst: true,
       showAllOverflow: false,
-      googleClientId: "",
+      googleClientId: "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com",
       projects: [
         { code: "Dm", name: "Docfile DMS", active: true },
         { code: "Ap", name: "Apex Commercial", active: true },
@@ -830,7 +920,11 @@
       }
       try {
         const storedCid = localStorage.getItem(LS_CLIENT_ID_KEY);
-        if (storedCid && !state.googleClientId) state.googleClientId = storedCid.trim();
+        if (storedCid) {
+          const cleaned = storedCid.trim().replace(/^https?:\/\//i, "");
+          if (cleaned) state.googleClientId = cleaned;
+        }
+        if (!state.googleClientId) state.googleClientId = "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com";
         const storedSync = localStorage.getItem(LS_LAST_SYNCED_KEY);
         if (storedSync) driveState.lastSynced = storedSync;
       } catch (e) {
@@ -1009,7 +1103,7 @@
     }
 
     function saveClientId(val) {
-      const clean = String(val || "").trim();
+      const clean = String(val || "").trim().replace(/^https?:\/\//i, "");
       state.googleClientId = clean;
       try {
         if (clean) localStorage.setItem(LS_CLIENT_ID_KEY, clean);
@@ -2472,6 +2566,14 @@
     // Initial render + IndexedDB hydrate
     renderAllUI();
     initPersistence();
+
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", () => {
+        const isDark = document.body.classList.toggle("dark-mode");
+        themeToggleBtn.textContent = isDark ? "☀ Day" : "🌙 Night";
+      });
+    }
   </script>
 </body>
 </html>
