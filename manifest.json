@@ -1,0 +1,12 @@
+{
+  "name": "Docfile DMS",
+  "short_name": "Docfile DMS",
+  "description": "Offline-first document gatekeeper in front of Google Drive (File, Classify, Retrieve, Interrogate).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#C87654",
+  "theme_color": "#051B24",
+  "icons": []
+}
