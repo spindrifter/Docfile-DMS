@@ -2,2578 +2,1504 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Docfile DMS v3DS — Dogfood Ready Prototype & 4-Colour Walkthrough</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Docfile DMS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#051B24" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg-grad: linear-gradient(180deg, #C87654 0%, #E3A587 48%, #FBF0E8 100%);
+      --glass: rgba(255, 250, 246, 0.28);
+      --glass-strong: rgba(255, 250, 246, 0.48);
+      --glass-input: rgba(255, 250, 246, 0.62);
+      --text-main: #1F1412;
+      --text-muted: #4A312B;
+      --accent: #8C2D19;
+      --accent-fg: #FFF9F6;
+      --border: rgba(95, 45, 34, 0.25);
+      --pill-active-bg: #1F1412;
+      --pill-active-fg: #FBF0E8;
+      --hint-bg: rgba(140, 45, 25, 0.12);
+      --hint-border: #8C2D19;
+      --warn-bg: rgba(217, 119, 6, 0.18);
+      --warn-text: #78350F;
+      --ok-dot: #15803D;
     }
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    body.dark-mode {
+      --bg-grad: linear-gradient(180deg, #051B24 0%, #144B5E 48%, #3690AA 100%);
+      --glass: rgba(6, 30, 39, 0.36);
+      --glass-strong: rgba(6, 30, 39, 0.58);
+      --glass-input: rgba(5, 24, 32, 0.68);
+      --text-main: #D6EFEA;
+      --text-muted: #A9D2CA;
+      --accent: #FBBF24;
+      --accent-fg: #051B24;
+      --border: rgba(120, 200, 218, 0.34);
+      --pill-active-bg: #FBBF24;
+      --pill-active-fg: #051B24;
+      --hint-bg: rgba(251, 191, 36, 0.14);
+      --hint-border: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.20);
+      --warn-text: #FDE68A;
+      --ok-dot: #34D399;
     }
-    .phone-frame {
-      width: 100%;
-      max-width: 390px;
-      background: #ffffff;
-      border: 2.5px solid #0f172a;
-      border-radius: 34px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
-      position: relative;
-    }
-    .phone-inner {
-      border-radius: 31px;
-      overflow: hidden;
-      background: #ffffff;
-      position: relative;
-    }
-    .phone-notch {
-      width: 112px;
-      height: 18px;
-      background: #0f172a;
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
-      margin: 0 auto 6px auto;
-    }
-    .no-select, .no-select * {
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    .hotspot {
-      position: relative;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      touch-action: manipulation;
-    }
-    .hotspot.active-action, .hotspot[data-tone="action"]:hover {
-      border-color: #2563eb;
-      background-color: #eff6ff !important;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
-    }
-    .hotspot.active-verify, .hotspot[data-tone="verify"]:hover {
-      border-color: #d97706;
-      background-color: #fffbeb !important;
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
-    }
-    .hotspot.active-locked, .hotspot[data-tone="locked"]:hover {
-      border-color: #059669;
-      background-color: #ecfdf5 !important;
-      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
-    }
-    .hotspot.active-help, .hotspot[data-tone="help"]:hover {
-      border-color: #475569;
-      background-color: #f1f5f9 !important;
-      box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.16);
-    }
-    .field-popover {
-      position: absolute;
-      left: 12px;
-      right: 12px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    /* Point 4: Visible Scrollbars on iPhone & Desktop */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.08); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+
+    .scroll-arrows {
+      position: fixed;
+      right: 4px;
+      top: 96px;
+      bottom: 96px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
       z-index: 40;
-      color: #ffffff;
+    }
+    .scroll-arrows .scroll-arrow-btn { pointer-events: auto; }
+    .scroll-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-grad) fixed;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 16px 46px 64px 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 {
+      font-family: Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--ok-dot); display: inline-block;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .icon-btn {
+      background: var(--glass);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+    }
+
+    .guide-banner {
+      background: var(--hint-bg);
+      border-left: 3px solid var(--hint-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .notice-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--warn-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .screen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .screen-title {
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .signin-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .action-tile {
+      width: 100%;
+      text-align: left;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .action-tile-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .action-tile-title {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .action-tile-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .action-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .qr-scan-box {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scan-video {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 220px;
+      object-fit: cover;
+    }
+
+    .card {
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
-      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
-      transition: opacity 0.15s ease, transform 0.15s ease;
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .field-popover.tone-action { background: #1e3a8a; }
-    .field-popover.tone-verify { background: #78350f; }
-    .field-popover.tone-locked { background: #064e3b; }
-    .field-popover.tone-help { background: #0f172a; }
-    .field-popover.hidden-pop {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(4px);
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .toast-bar {
-      transition: opacity 0.2s ease, transform 0.2s ease;
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 700;
     }
-
-    /* Corporate Apricot Day Mode (Default) */
-    body {
-      background: linear-gradient(180deg, #DF9E7E 0%, #EDC0A9 50%, #F8E2D4 100%) fixed !important;
-      color: #1F1412 !important;
+    .card-summary {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-main);
     }
-    body .bg-white {
-      background-color: #FFF9F6 !important;
-      color: #1F1412 !important;
+    .card-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
-    body .bg-slate-50,
-    body .bg-slate-100 {
-      background-color: #FBF1EB !important;
-      color: #1F1412 !important;
-    }
-    body .bg-slate-200\/80 {
-      background-color: #EBC8B6 !important;
-    }
-    body .text-slate-900,
-    body .text-slate-800 {
-      color: #1F1412 !important;
-    }
-    body .text-slate-700,
-    body .text-slate-600 {
-      color: #3B2824 !important;
-    }
-    body .text-slate-500 {
-      color: #5C403A !important;
-    }
-    body .text-blue-600 {
-      color: #8C2D19 !important;
-    }
-    body .border-slate-200,
-    body .border-slate-300 {
-      border-color: #DFC0B0 !important;
-    }
-    body .theme-toggle-btn {
-      background-color: #1F1412 !important;
-      color: #F8E2D4 !important;
-      border: 1px solid #8C2D19 !important;
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
     }
 
-    /* Corporate Deep Teal + Sea-Mist Night Mode */
-    body.dark-mode {
-      background: linear-gradient(180deg, #0D3442 0%, #1B5A6E 50%, #2C7D94 100%) fixed !important;
-      color: #F8FAFC !important;
+    .btn-primary {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-fg);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    body.dark-mode header h1,
-    body.dark-mode h2,
-    body.dark-mode h3 {
-      color: #F8FAFC !important;
+    .btn-secondary {
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--glass-strong);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    body.dark-mode .text-slate-900 { color: #F8FAFC !important; }
-    body.dark-mode .text-slate-800 { color: #E2F4F0 !important; }
-    body.dark-mode .text-slate-700 { color: #D6EFEA !important; }
-    body.dark-mode .text-slate-600 { color: #CBE4EC !important; }
-    body.dark-mode .text-slate-500 { color: #A9D2CA !important; }
-    body.dark-mode .text-blue-600 { color: #FBBF24 !important; }
-    body.dark-mode .bg-white {
-      background-color: #123F4F !important;
-      color: #F8FAFC !important;
+    .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
-    body.dark-mode .bg-slate-50,
-    body.dark-mode .bg-slate-100 {
-      background-color: #0D2F3B !important;
-      color: #D6EFEA !important;
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > button { flex: 1; }
+
+    /* Point 3 & 8: Single <- Home at bottom-left */
+    .bottom-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
     }
-    body.dark-mode .bg-slate-200\/80 {
-      background-color: #0B2833 !important;
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+    .helper-text { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--glass-input);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
     }
-    body.dark-mode .border-slate-200,
-    body.dark-mode .border-slate-300 {
-      border-color: #3E8FA6 !important;
+    /* Point 5: Clear dropdown arrow on iPhone */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238C2D19' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
     }
-    body.dark-mode input,
-    body.dark-mode textarea,
     body.dark-mode select {
-      background-color: #08232D !important;
-      color: #F8FAFC !important;
-      border-color: #3E8FA6 !important;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23FBBF24' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
     }
-    body.dark-mode input::placeholder,
-    body.dark-mode textarea::placeholder {
-      color: #94B8C2 !important;
+    textarea { min-height: 92px; resize: vertical; }
+
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    body.dark-mode .theme-toggle-btn {
-      background-color: #08232D !important;
-      color: #FBBF24 !important;
-      border: 1px solid #3E8FA6 !important;
+    .pill.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-bg);
+    }
+
+    .code-tag {
+      display: inline-block;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .answer-card {
+      background: var(--glass-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%; max-width: 390px;
+      background: var(--bg-grad);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      max-height: 88vh; overflow-y: auto;
+    }
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: #1F1412;
+      text-align: center;
+    }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--pill-active-bg); color: var(--pill-active-fg);
+      padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      max-width: 90%; text-align: center;
     }
   </style>
 </head>
-<body class="min-h-screen px-3 py-4 md:p-6 flex flex-col items-center">
-  <div class="w-full max-w-lg">
-    <!-- Top Header & Mode Switch -->
-    <header class="mb-4">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Docfile DMS <span class="text-blue-600">v3DS</span></h1>
-          <p class="text-xs text-slate-500">Dogfood Prototype &amp; 4-Colour Walkthrough</p>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Docfile DMS</h1>
+        <div class="brand-sub">
+          <span class="status-dot"></span>
+          <span id="syncLabel">Available Offline</span>
         </div>
-        <div class="flex items-center gap-1.5"><button id="themeToggleBtn" type="button" class="theme-toggle-btn px-2.5 py-1 rounded-full text-[11px] font-bold">🌙 Night</button><span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="syncStatusText">IndexedDB Ready</span>
-        </span></div>
       </div>
-
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-200/80 rounded-2xl" role="tablist" aria-label="Workspace Mode">
-        <button id="modeAppBtn" type="button" role="tab" aria-selected="true" class="py-2 px-3 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-sm">
-          1. Live Zero-Friction App
-        </button>
-        <button id="modeWalkBtn" type="button" role="tab" aria-selected="false" class="py-2 px-3 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900">
-          2. 4-Colour Walkthrough
-        </button>
+      <div class="top-actions">
+        <button id="guideBtn" class="icon-btn" type="button">Guide: OFF</button>
+        <button id="themeBtn" class="icon-btn" type="button">Night Mode</button>
+        <button id="settingsBtn" class="icon-btn" type="button">Admin Setup</button>
       </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- MODE 1: LIVE ZERO-FRICTION APP (DOGFOOD READY)            -->
-    <!-- ========================================================= -->
-    <main id="liveAppView" class="space-y-4">
-      <!-- App Sub-Navigation -->
-      <nav class="grid grid-cols-4 gap-1.5" aria-label="App Sections">
-        <button data-app-tab="home" type="button" class="app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-blue-600 text-white border-blue-600 transition">
-          Home
-        </button>
-        <button data-app-tab="entry" type="button" class="app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition">
-          Entry
-        </button>
-        <button data-app-tab="search" type="button" class="app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition">
-          Search
-        </button>
-        <button data-app-tab="legend" type="button" class="app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition">
-          Legend
-        </button>
-      </nav>
+    <!-- HOME -->
+    <section id="viewHome" class="panel">
+      <div id="hintHome" class="guide-banner hidden">
+        Pick one action below to file a document, scan a QR badge, or search records.
+      </div>
 
-      <!-- TAB 0: PERSONAL HOME VIEW (4/4 STARRED CARDS + OVERFLOW ALERT) -->
-      <section id="tabHome" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-extrabold text-slate-900">Priority Actions</h2>
-            <p class="text-[11px] text-slate-500">Pinned Drive-starred cards (4-card focus cap)</p>
-          </div>
-          <span id="homeStarCountBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-200">
-            0 / 4
-          </span>
-        </div>
+      <div id="homeSignInBox" class="signin-card">
+        <div class="helper-text">Use your Google account to sync with Drive.</div>
+        <button id="homeSignInBtn" class="icon-btn" type="button" style="white-space:nowrap;">Sign In</button>
+      </div>
 
-        <!-- Overflow Alert (Visible when > 4 items are starred) -->
-        <div id="homeOverflowAlert" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2">
-          <div class="text-xs text-amber-950">
-            <span class="font-extrabold">Overflow Alert:</span>
-            <span id="homeOverflowText">+0 more starred beyond the 4-card cap.</span>
-          </div>
-          <button id="toggleOverflowBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-[11px] font-bold text-amber-950 transition">
-            Show All
-          </button>
-        </div>
+      <div id="incomingTransferBanner" class="notice-banner hidden">
+        <span id="incomingTransferText"></span>
+        <button id="ackTransferBtn" class="icon-btn" type="button">Mark Seen</button>
+      </div>
 
-        <!-- Starred Cards List (4/4) -->
-        <div id="homeStarredList" class="space-y-2.5"></div>
-
-        <!-- Quick One-Thumb Actions -->
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
-          <button id="homeQuickEntryBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
-            + New Intake Entry
-          </button>
-          <button id="homeQuickSearchBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-            Search &amp; SUM
-          </button>
-        </div>
-
-        <!-- Local Backup Quick Bar -->
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div class="text-[11px] text-slate-600">
-            <span class="font-bold text-slate-800">Local Backup:</span>
-            <span class="mono">dms_index.json</span>
+      <div class="action-grid">
+        <button id="goFileBtn" class="action-tile" type="button">
+          <div class="action-tile-main">
+            <span class="action-tile-title">1. File &amp; Classify</span>
+            <span class="action-tile-sub">Add a new document and assign its permanent ID</span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="homeExportBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold text-slate-800 transition">
-              Export
-            </button>
-            <button id="homeImportBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold text-slate-800 transition">
-              Import
-            </button>
-          </div>
-        </div>
-
-        <!-- Google Drive Sync Quick Bar -->
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span id="homeDriveDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-              <span class="text-[11px] font-bold text-slate-800 truncate">Drive Sync: <span id="homeDriveStatusText" class="font-semibold text-slate-600">Offline Only</span></span>
-            </div>
-            <div id="homeDriveLastSynced" class="text-[10px] text-slate-400 truncate mt-0.5">Not synced yet</div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="homeDrivePullBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold text-slate-800 transition">
-              Pull
-            </button>
-            <button id="homeDriveSaveBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-[11px] font-bold text-white transition">
-              Save
-            </button>
-            <button id="homeDriveSetupBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[11px] font-bold text-slate-800 transition">
-              Setup
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB A: ZERO-FRICTION ENTRY -->
-      <section id="tabEntry" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-        <!-- Sticky Filename Preview -->
-        <div class="bg-slate-900 text-white rounded-xl p-3.5">
-          <div class="flex items-center justify-between text-[11px] text-slate-300 mb-1">
-            <span>Live Auto-Filename</span>
-            <span id="charCountBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">14 chars • Global ID</span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <div id="liveFilename" class="mono text-lg font-extrabold tracking-wide text-white break-all">DmCoSCv01_01B9</div>
-            <button id="copyFilenameBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition">
-              Copy
-            </button>
-          </div>
-          <div class="mt-2 flex flex-wrap gap-1.5 text-[10px]">
-            <span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 font-semibold">Auto Dept: <span id="autoDeptBadge">Co</span></span>
-            <span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 font-semibold">Auto Ver: v01</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-900/70 text-emerald-200 font-semibold">Auto ID: <span id="autoIdBadge">_01B9</span></span>
-          </div>
-        </div>
-
-        <!-- Zero-Choice Quick Starts -->
-        <div class="grid grid-cols-2 gap-2">
-          <button id="simVoiceStartBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
-            Voice Auto-Fill
-          </button>
-          <button id="simDropFileBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12l-3-3m0 0l-3 3m3-3v6m-1.5-15H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-            Drop File Demo
-          </button>
-        </div>
-
-        <!-- Pigeonhole Project + Language Toggle -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="projectSelect" class="text-xs font-bold text-slate-700">Pigeonhole Project</label>
-              <span class="text-[10px] font-semibold text-blue-600">Active Default</span>
-            </div>
-            <select id="projectSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </select>
-          </div>
-
-          <div class="flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-bold text-slate-700">Language Slot (Optional)</span>
-              <button id="langToggleBtn" type="button" aria-pressed="false" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 transition">
-                OFF (Standard)
-              </button>
-            </div>
-            <select id="langSelect" disabled class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-400 transition">
-              <option value="En">En — English</option>
-              <option value="Es">Es — Spanish</option>
-              <option value="Fr">Fr — French</option>
-              <option value="De">De — German</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 6-Tile DocType Grid (1-Tap / 1-Keystroke) -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold text-slate-700">DocType — 1-Tap / 1-Keystroke</span>
-            <span class="text-[10px] text-slate-500">Press S, P, M, Q, R, or C</span>
-          </div>
-          <div id="docTypeGrid" class="grid grid-cols-3 gap-2"></div>
-        </div>
-
-        <!-- 512-Char Metadata Box -->
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="metaBox" class="text-xs font-bold text-slate-700">512-Char Metadata Box (Nicknames + Voice Cues)</label>
-            <span id="metaCounter" class="text-[11px] font-bold text-slate-500">0 / 512</span>
-          </div>
-          <textarea id="metaBox" maxlength="512" rows="3" placeholder="Add personal nickname or search-style voice description (e.g., Q4 server renewal quote for Sarah)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-
-        <!-- Submit Action -->
-        <button id="createDocBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition">
-          Create Record &amp; Generate Permanent QR Badge
+          <span class="action-arrow">→</span>
         </button>
 
-        <!-- Recent Records Preview -->
-        <div class="pt-3 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-700">Filed Records (<span id="recordCountLabel">0</span>)</span>
-            <span class="text-[10px] text-slate-500">Star for Home • Tap QR for Badge</span>
+        <button id="goFindBtn" class="action-tile" type="button">
+          <div class="action-tile-main">
+            <span class="action-tile-title">2. Retrieve &amp; Interrogate</span>
+            <span class="action-tile-sub">Scan a QR badge, search, or ask a question</span>
           </div>
-          <div id="recentRecordsList" class="space-y-2"></div>
-        </div>
-      </section>
+          <span class="action-arrow">→</span>
+        </button>
+      </div>
 
-      <!-- TAB B: LIVE DEPT LEGEND & TWO-WAY PRE-FILTERED SEARCH -->
-      <section id="tabSearch" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Live Department Legend (Tap to Pre-Filter)</h2>
-            <button id="clearFiltersBtn" type="button" class="text-[11px] font-bold text-blue-600 hover:underline">Clear Pills</button>
-          </div>
-          <div class="space-y-2">
-            <div id="legendProjectPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="legendDocTypePills" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </div>
+      <div class="screen-head" style="margin-top:4px;">
+        <span style="font-size:13px;font-weight:700;color:var(--text-muted);">Pinned Documents (Top 4 Active Desk Files)</span>
+        <span id="pinnedCount" class="code-tag">0 / 4</span>
+      </div>
+      <div id="homeCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
 
-        <!-- Reverse Prompting Gateway + SUM-First Toggle -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="searchInput" class="block text-xs font-bold text-slate-700">Plain-English Voice / Reverse Prompting</label>
-            <button id="sumToggleBtn" type="button" aria-pressed="true" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white transition">
-              SUM-First: ON
-            </button>
-          </div>
-          <div class="flex gap-2">
-            <input id="searchInput" type="text" placeholder="Ask e.g. 'How many quotes are open?' or 'Find training doc'" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button id="runQueryBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              Ask
-            </button>
-          </div>
+    <!-- FILE & CLASSIFY (Point 11: Project before Department) -->
+    <section id="viewFile" class="panel hidden">
+      <h2 class="screen-title">File &amp; Classify</h2>
 
-          <!-- Prompt QR Shortcuts -->
-          <div>
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Prompt QR Desk Shortcuts (1-Tap Scan)</span>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" data-prompt-qr="How many active quotes are in Docfile?" class="prompt-qr-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-800 border border-slate-200 transition">
-                QR: Active Quotes
-              </button>
-              <button type="button" data-prompt-qr="Show all management summaries" class="prompt-qr-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-800 border border-slate-200 transition">
-                QR: All MGMT SUMs
-              </button>
-              <button type="button" data-prompt-qr="Find general training or admin notes" class="prompt-qr-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-800 border border-slate-200 transition">
-                QR: General (GN) Docs
-              </button>
-            </div>
-          </div>
-        </div>
+      <div id="hintFile" class="guide-banner hidden">
+        Pick a project, confirm your department, choose a document type, write a short summary, then tap Save Document.
+      </div>
 
-        <!-- Instant Answer / Reverse Inference Card -->
-        <div id="gatewayAnswerCard" class="rounded-xl bg-slate-900 text-white p-3.5 space-y-1">
-          <div class="flex items-center justify-between text-[10px] text-slate-300">
-            <span id="gatewayModeBadge" class="font-bold uppercase tracking-wider text-blue-300">Forward Pre-Filter</span>
-            <span id="gatewayCountBadge" class="font-bold">0 matches</span>
-          </div>
-          <p id="gatewayHeadline" class="text-sm font-extrabold">Showing all filed records</p>
-          <p id="gatewaySubtext" class="text-[11px] text-slate-300">Tap Legend pills above or ask a plain-English question to narrow results.</p>
-        </div>
+      <div class="field">
+        <label for="fileProjectSelect">1. Project or Company-Wide (Cw)</label>
+        <select id="fileProjectSelect"></select>
+      </div>
 
-        <!-- Matching Records -->
-        <div id="searchResultsList" class="space-y-2"></div>
+      <div class="field">
+        <label for="fileDeptSelect">2. Department (Active at Creation)</label>
+        <select id="fileDeptSelect">
+          <option value="Eg">Eg — Engineering</option>
+          <option value="Mk">Mk — Marketing &amp; Sales</option>
+          <option value="Op">Op — Operations &amp; Content</option>
+        </select>
+      </div>
 
-        <!-- Freeform Retrieval Log -->
-        <div class="pt-3 border-t border-slate-200">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold text-slate-700">Freeform Retrieval Log (<span id="logCount">0</span>)</span>
-            <span class="text-[10px] text-slate-500">Logged for DMS Analytics</span>
-          </div>
-          <div id="retrievalLogList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-        </div>
-      </section>
+      <div class="field">
+        <label for="fileTypeSelect">3. Document Type (<span id="fileDeptName">Engineering</span>)</label>
+        <select id="fileTypeSelect"></select>
+      </div>
 
-      <!-- TAB C: CLIENT-CUSTOMISABLE MASTER LEGEND & BACKUP -->
-      <section id="tabLegend" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
-        <div>
-          <h2 class="text-sm font-extrabold text-slate-900">Client-Customisable Master Legend</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Configure 2-letter codes and Pigeonhole active projects without touching code.</p>
-        </div>
-
-        <!-- Active Terminal Dept -->
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-slate-800">Terminal Auto-Department</div>
-            <div class="text-[11px] text-slate-500">Simulates biometric / login department lock.</div>
-          </div>
-          <select id="terminalDeptSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900">
-            <option value="Co">Co — Commercial</option>
-            <option value="Op">Op — Operations</option>
-            <option value="Fi">Fi — Finance</option>
-            <option value="Mk">Mk — Marketing</option>
-          </select>
-        </div>
-
-        <!-- Add New Pigeonhole Project -->
-        <div class="space-y-2">
-          <span class="text-xs font-bold text-slate-700">Add Active Pigeonhole Project</span>
-          <div class="flex gap-2">
-            <input id="newProjCode" type="text" maxlength="2" placeholder="Code (e.g. Ap)" class="w-24 rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-bold uppercase" />
-            <input id="newProjName" type="text" placeholder="Project Name (e.g. Apex Build)" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-            <button id="addProjectBtn" type="button" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Add</button>
-          </div>
-        </div>
-
-        <!-- Project List with Archive/Restore -->
-        <div>
-          <span class="block text-xs font-bold text-slate-700 mb-1.5">Projects (Active vs. Archived History)</span>
-          <div id="masterProjectsList" class="space-y-1.5"></div>
-        </div>
-
-        <!-- Local Backup & Restore (dms_index.json) -->
-        <div class="pt-3 border-t border-slate-200 space-y-2">
-          <div>
-            <h3 class="text-xs font-extrabold text-slate-900">Local Backup &amp; Restore (<span class="mono">dms_index.json</span>)</h3>
-            <p class="text-[11px] text-slate-500">Export your IndexedDB records, starred state, projects, and retrieval logs to JSON or restore from backup.</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="exportJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              Export dms_index.json
-            </button>
-            <button id="importJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition">
-              Import dms_index.json
-            </button>
-          </div>
-          <input id="importIndexInput" type="file" accept=".json,application/json" class="hidden" />
-        </div>
-
-        <!-- Google Drive OAuth Sync (GIS + Drive API v3) -->
-        <div class="pt-3 border-t border-slate-200 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 class="text-xs font-extrabold text-slate-900">Google Drive Sync</h3>
-              <p class="text-[11px] text-slate-500">Sync <span class="mono">dms_index.json</span> via GIS OAuth (<span class="mono">drive.file</span>).</p>
-            </div>
-            <span id="driveStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
-              <span id="driveStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="driveStatusText">Offline Only</span>
-            </span>
-          </div>
-
-          <div id="driveLastSyncedRow" class="text-[11px] text-slate-500 flex items-center justify-between gap-2">
-            <span>Last Synced: <span id="driveLastSyncedText" class="font-semibold text-slate-700">Never</span></span>
-            <span id="driveFileIdText" class="mono text-[10px] text-slate-400 truncate"></span>
-          </div>
-
-          <div id="driveErrorBox" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] text-red-800 font-medium break-words"></div>
-
-          <div class="space-y-1">
-            <label for="driveClientIdInput" class="block text-[11px] font-bold text-slate-700">Google OAuth Client ID</label>
-            <input id="driveClientIdInput" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="1234567890-abc...apps.googleusercontent.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs mono text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <p class="text-[10px] text-slate-400">Saved locally on this device so you only paste it once. Leave blank for Offline Only mode.</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="driveSignInBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
-              Sign In with Google
-            </button>
-            <button id="driveSignOutBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed">
-              Sign Out
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="drivePullBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed">
-              Pull &amp; Merge from Drive
-            </button>
-            <button id="driveSaveBtn" type="button" disabled class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed">
-              Save to Drive
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- MODE 2: UPDATED v3DS 4-COLOUR INTERACTIVE WALKTHROUGH     -->
-    <!-- ========================================================= -->
-    <section id="walkthroughView" class="hidden">
-      <div class="text-center mb-3">
-        <p class="text-xs text-slate-600">Touch or hover any field on the phone for its v3DS rule.</p>
-        <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800"><span class="w-2 h-2 rounded-full bg-blue-600"></span>Action</span>
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-600"></span>Verify</span>
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Locked</span>
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-200 text-slate-800"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Info</span>
+      <div>
+        <button id="moreOptsBtn" class="icon-btn" type="button">+ More Options (Language)</button>
+        <div id="moreOptsBox" class="field hidden" style="margin-top:8px;">
+          <label>Optional Language Slot</label>
+          <div id="langPills" class="pill-wrap"></div>
         </div>
       </div>
 
-      <!-- 4-Screen Selector -->
-      <nav class="grid grid-cols-4 gap-1.5 mb-3" aria-label="Walkthrough Screens">
-        <button data-screen="0" type="button" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-slate-900 text-white border-slate-900">1. Home</button>
-        <button data-screen="1" type="button" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">2. Entry</button>
-        <button data-screen="2" type="button" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">3. Search</button>
-        <button data-screen="3" type="button" class="screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100">4. Admin</button>
-      </nav>
+      <div class="field">
+        <label for="summaryInput">4. Short Summary (<span id="summaryCount">0</span> / 512 characters)</label>
+        <div class="helper-text">Write 1 or 2 short sentences so search can find this file. Use your keyboard or phone mic.</div>
+        <textarea id="summaryInput" maxlength="512" placeholder="Describe this document in 1 or 2 short sentences..."></textarea>
+      </div>
 
-      <div id="screenIntro" class="mb-3 px-1 text-center"></div>
-
-      <!-- Phone Wireframe -->
-      <div class="flex justify-center" id="phoneTopAnchor">
-        <div class="phone-frame no-select" id="phoneFrame">
-          <div class="phone-inner">
-            <div class="phone-notch"></div>
-            <div id="phoneScreenContent" class="px-4 pb-4 pt-1 min-h-[530px] flex flex-col justify-between relative"></div>
-
-            <!-- 4-Colour Pop-Up -->
-            <div id="fieldPopover" class="field-popover tone-help hidden-pop" role="dialog" aria-live="polite">
-              <div class="flex items-start justify-between gap-2 mb-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span id="popoverBadge" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider"></span>
-                  <span id="popoverTitle" class="text-xs font-bold text-white"></span>
-                </div>
-                <button id="closePopoverBtn" type="button" class="text-white/80 hover:text-white text-xs leading-none px-1 font-bold" aria-label="Close">X</button>
-              </div>
-              <p id="popoverBody" class="text-xs text-white/95 leading-relaxed"></p>
-            </div>
-          </div>
+      <div class="field">
+        <label>Auto ID Preview (Locked when Saved)</label>
+        <div>
+          <span class="code-tag mono" id="previewName">DmEgPRDv01_01BA</span>
         </div>
       </div>
 
-      <!-- Chronological Locate List -->
-      <div class="mt-5 bg-white border border-slate-200 rounded-2xl p-4">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Field-by-Field Order (Tap Any Item to Locate)</p>
-        <div id="chronoList" class="space-y-2"></div>
+      <button id="saveRecordBtn" class="btn-primary" type="button">Save Document</button>
+
+      <div class="bottom-back-bar">
+        <button class="icon-btn back-home" type="button">← Home</button>
+      </div>
+    </section>
+
+    <!-- RETRIEVE & INTERROGATE -->
+    <section id="viewFind" class="panel hidden">
+      <h2 class="screen-title">Retrieve &amp; Interrogate</h2>
+
+      <div id="hintFind" class="guide-banner hidden">
+        Scan a paper QR badge first, or search by department, project, type, or question below.
+      </div>
+
+      <div class="qr-scan-box">
+        <button id="scanQrBtn" class="btn-primary" type="button">Scan QR Code</button>
+        <div class="helper-text">Tap Scan QR Code and point your camera at a paper badge, or type the 4-character ID below.</div>
+        <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
+        <button id="stopScanBtn" class="btn-secondary hidden" type="button">Stop Camera</button>
+      </div>
+
+      <div class="btn-row">
+        <input id="queryInput" type="text" placeholder="Type 4-char ID, word, or question..." style="flex:3;" />
+        <button id="askBtn" class="btn-primary" type="button" style="flex:1;">Send</button>
+      </div>
+
+      <div id="answerCard" class="answer-card hidden"></div>
+
+      <div class="field">
+        <label for="projectFilterSelect">1. Filter by Project</label>
+        <select id="projectFilterSelect"></select>
+      </div>
+
+      <div class="field">
+        <label for="deptFilterSelect">2. Filter by Department</label>
+        <select id="deptFilterSelect">
+          <option value="">All Departments</option>
+          <option value="Eg">Eg — Engineering</option>
+          <option value="Mk">Mk — Marketing &amp; Sales</option>
+          <option value="Op">Op — Operations &amp; Content</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="typeFilterSelect">3. Filter by Document Type</label>
+        <select id="typeFilterSelect"></select>
+      </div>
+
+      <div class="screen-head">
+        <span id="resultsCount" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">All Documents</span>
+        <button id="clearFiltersBtn" class="icon-btn" type="button">Reset</button>
+      </div>
+
+      <div id="findCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button id="showMoreBtn" class="btn-secondary hidden" type="button">Show All Documents</button>
+
+      <div class="bottom-back-bar">
+        <button class="icon-btn back-home" type="button">← Home</button>
+      </div>
+    </section>
+
+    <!-- ADMIN SETUP (Points 1, 2, 5, 6, 7, 11) -->
+    <section id="viewSettings" class="panel hidden">
+      <h2 class="screen-title">Admin Setup</h2>
+
+      <!-- Point 11: Project before Department -->
+      <div class="field">
+        <label>1. Add Project Code</label>
+        <div class="btn-row">
+          <input id="newProjCode" type="text" maxlength="2" placeholder="2-letter code" style="flex:0 0 118px;min-width:118px;" />
+          <input id="newProjName" type="text" placeholder="Project Name" style="flex:2;" />
+          <button id="addProjBtn" class="btn-secondary" type="button" style="flex:1;">Add</button>
+        </div>
+      </div>
+
+      <!-- Point 5: Clear Dropdown Box -->
+      <div class="field">
+        <label for="deptSelect">2. Default Department</label>
+        <select id="deptSelect">
+          <option value="Eg">Eg — Engineering</option>
+          <option value="Mk">Mk — Marketing &amp; Sales</option>
+          <option value="Op">Op — Operations &amp; Content</option>
+        </select>
+      </div>
+
+      <!-- Point 2 & 7: No duplicate Sign In; Retrieve from Drive -->
+      <div class="field">
+        <label>3. Google Drive Sync</label>
+        <div id="driveSyncInfo" style="font-size:12px;color:var(--text-muted);">Drive Sync: Not Connected (Sign in from Home)</div>
+        <div class="btn-row">
+          <button id="pullDriveBtn" class="btn-secondary" type="button">Retrieve from Drive</button>
+          <button id="saveDriveBtn" class="btn-secondary" type="button">Save to Drive</button>
+        </div>
+      </div>
+
+      <!-- Point 1: Greyed-out Database Backup unless Admin unlocks -->
+      <div class="field">
+        <div class="screen-head">
+          <label>4. Database Backup (Admin Only)</label>
+          <button id="unlockBackupBtn" class="icon-btn" type="button">Unlock Admin</button>
+        </div>
+        <div class="btn-row">
+          <button id="exportBtn" class="btn-secondary" type="button" disabled>Export JSON</button>
+          <button id="importBtn" class="btn-secondary" type="button" disabled>Import JSON</button>
+          <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Point 6: Long OAuth Client ID tucked behind + Advanced -->
+      <div>
+        <button id="advBtn" class="icon-btn" type="button">+ Advanced (Google Client ID)</button>
+        <div id="advBox" class="field hidden" style="margin-top:8px;">
+          <label for="clientIdInput">OAuth Client ID</label>
+          <input id="clientIdInput" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+
+      <div class="bottom-back-bar">
+        <button class="icon-btn back-home" type="button">← Home</button>
       </div>
     </section>
   </div>
 
-  <!-- PERMANENT LABELLED QR BADGE MODAL -->
-  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 p-4 flex items-center justify-center">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-extrabold text-slate-900">Permanent Labelled QR Badge</h3>
-          <p class="text-[11px] text-slate-500">Generated once at entry • Never changes on transfer</p>
-        </div>
-        <button id="closeQrModalBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Close</button>
+  <!-- DOCUMENT DETAILS MODAL -->
+  <div id="modalBg" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="screen-head">
+        <h3 id="modalTitle" class="screen-title">Document Details</h3>
+        <button id="modalCloseBtn" class="icon-btn" type="button">Close</button>
       </div>
-
-      <!-- Printable / Shareable Badge Card -->
-      <div class="border-2 border-slate-900 rounded-xl p-4 bg-white text-center space-y-2.5">
-        <div id="qrSvgContainer" class="flex justify-center"></div>
-        <div class="border-t border-slate-200 pt-2.5">
-          <div id="qrBadgeFilename" class="mono text-base font-extrabold text-slate-900"></div>
-          <div id="qrBadgeDept" class="text-[11px] font-bold text-blue-700 mt-0.5"></div>
-          <p id="qrBadgeSummary" class="text-xs text-slate-600 mt-1 leading-snug"></p>
-        </div>
-      </div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-        <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
-          <span>Offline QR Payload</span>
-          <span id="qrPayloadLen" class="text-emerald-700">0 chars</span>
-        </div>
-        <p id="qrPayloadText" class="mono text-[10px] text-slate-600 break-all leading-relaxed"></p>
-      </div>
-
-      <button id="copyQrPayloadBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-        Copy Offline QR Payload
-      </button>
+      <div id="modalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBar" class="toast-bar opacity-0 pointer-events-none fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg">
-    Copied
+  <div id="scrollArrows" class="scroll-arrows hidden" aria-label="Scroll controls">
+    <button id="scrollUpBtn" class="scroll-arrow-btn" type="button" title="Scroll Up">▲</button>
+    <button id="scrollDownBtn" class="scroll-arrow-btn" type="button" title="Scroll Down">▼</button>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script>
-    // =========================================================================
-    // STATE & DATA (v3DS LOCKED SPECS + DOGFOOD READINESS)
-    // =========================================================================
-    const SAFE_CHARS = "0123456789ABCDEFGHJKMNPQRSTUVWXYZ"; // Excludes O, I, L
-    const IDB_NAME = "docfile_dms_v3ds_db";
-    const IDB_VERSION = 1;
-    const IDB_STORE = "dms_state";
-    const IDB_KEY = "main";
-    const LS_FALLBACK_KEY = "docfile_dms_v3ds_fallback";
-    const LS_CLIENT_ID_KEY = "docfile_dms_google_client_id";
-    const LS_LAST_SYNCED_KEY = "docfile_dms_last_synced";
+    const DEFAULT_CLIENT_ID = "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
     const DRIVE_FILENAME = "dms_index.json";
+    const LS_STATE_KEY = "docfile_dms_clean_v5";
+    const LS_GUIDE_KEY = "docfile_dms_guide_on";
+    const LS_THEME_KEY = "docfile_dms_dark_mode";
 
-    let idCounter = 4; // Starts after seeded records
-    let idbHandle = null;
+    // Point 9: Eg = Engineering (En reserved for English)
+    const MASTER_LEGEND = {
+      Eg: { name: "Engineering", types: ["GDE", "MLS", "PRD", "SPC"] },
+      Mk: { name: "Marketing & Sales", types: ["COP", "PLN", "QTE"] },
+      Op: { name: "Operations & Content", types: ["CUR", "EDT", "ACQ", "SUM"] }
+    };
+
+    const TYPE_LABELS = {
+      CUR: "Curriculum", EDT: "Editorial / QA", SUM: "Summary", ACQ: "External Source",
+      PRD: "Product Plan", SPC: "Tech Spec", GDE: "Guide / Manual", MLS: "Milestone Log",
+      COP: "Copy / Brief", PLN: "Launch Plan", QTE: "Quote"
+    };
+
+    const LANGS = [
+      { code: "", label: "None (Standard)" },
+      { code: "En", label: "En (English)" },
+      { code: "Es", label: "Es (Spanish)" }
+    ];
 
     const state = {
-      mode: "app", // "app" | "walkthrough"
-      appTab: "home", // "home" | "entry" | "search" | "legend"
-      terminalDept: "Co",
-      selectedProject: "Dm",
-      langEnabled: false,
-      selectedLang: "Es",
-      selectedDocType: "SC",
-      filterProject: null,
-      filterDocType: null,
-      sumFirst: true,
-      showAllOverflow: false,
-      googleClientId: "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com",
+      view: "home",
+      dept: "Eg",
+      project: "Dm",
+      lang: "",
+      docType: "PRD",
+      filterDept: "",
+      filterProject: "",
+      filterType: "",
+      query: "",
+      showAllFind: false,
+      adminUnlocked: false,
+      idSeq: 120,
+      clientId: DEFAULT_CLIENT_ID,
+      lastSynced: "",
       projects: [
-        { code: "Dm", name: "Docfile DMS", active: true },
-        { code: "Ap", name: "Apex Commercial", active: true },
-        { code: "GN", name: "General / Non-Project", active: true },
-        { code: "Lg", name: "Legacy 2025 Audit", active: false }
-      ],
-      docTypes: [
-        { key: "S", code: "SC", label: "Spec / Script" },
-        { key: "P", code: "PR", label: "PRD" },
-        { key: "M", code: "MG", label: "MGMT SUM" },
-        { key: "Q", code: "QT", label: "Quote" },
-        { key: "R", code: "RP", label: "Report" },
-        { key: "C", code: "CT", label: "Contract" }
+        { code: "Cw", name: "Company-Wide" },
+        { code: "Dm", name: "Docfile DMS" },
+        { code: "Pw", name: "Wayfarer PWA" }
       ],
       records: [
         {
-          id: "01B6",
-          filename: "DmCoPRv01_01B6",
-          project: "Dm",
-          lang: "",
-          dept: "Co",
-          docType: "PR",
-          version: "v01",
-          summary: "v3DS DMS Product Requirements — Zero-friction 12/14-char naming, Live Legend, and Labelled QR Badges.",
-          created: "2026-11-22 14:10",
-          starred: true
+          id: "01B6", project: "Dm", lang: "", dept: "Eg", docType: "PRD", ver: "v01",
+          filename: "DmEgPRDv01_01B6",
+          summary: "Docfile DMS product plan covering naming, Global IDs, offline search, and QR badges.",
+          driveUrl: "", starred: true, date: "2026-11-27"
         },
         {
-          id: "01B7",
-          filename: "ApCoQTv01_01B7",
-          project: "Ap",
-          lang: "",
-          dept: "Co",
-          docType: "QT",
-          version: "v01",
-          summary: "Q4 enterprise license quote for Apex Commercial — 50 seats plus Phase 2 Vault bolt-on.",
-          created: "2026-11-22 15:25",
-          starred: true
+          id: "01B7", project: "Dm", lang: "", dept: "Op", docType: "SUM", ver: "v01",
+          filename: "DmOpSUMv01_01B7",
+          summary: "1-page Management Summary explaining File, Classify, Retrieve, and Interrogate.",
+          driveUrl: "", starred: true, date: "2026-11-29"
         },
         {
-          id: "01B8",
-          filename: "DmCoMGv01_01B8",
-          project: "Dm",
-          lang: "",
-          dept: "Co",
-          docType: "MG",
-          version: "v01",
-          summary: "1-Page Management Summary comparing 80/20 Labelled QR lookup vs Freeform PWA interrogation.",
-          created: "2026-11-22 16:40",
-          starred: true
+          id: "01B8", project: "Pw", lang: "Es", dept: "Op", docType: "CUR", ver: "v01",
+          filename: "PwEsOpCURv01_01B8",
+          summary: "Wayfarer Castilian Spanish 250-phrase curriculum baseline across Modules 1 to 10.",
+          driveUrl: "", starred: true, date: "2026-11-28"
         },
         {
-          id: "01B9",
-          filename: "GNCoRPv01_01B9",
-          project: "GN",
-          lang: "",
-          dept: "Co",
-          docType: "RP",
-          version: "v01",
-          summary: "Internal staff training checklist and onboarding admin notes (non-project supporting document).",
-          created: "2026-11-22 17:05",
-          starred: false
+          id: "01B9", project: "Dm", lang: "", dept: "Mk", docType: "QTE", ver: "v01",
+          filename: "DmMkQTEv01_01B9",
+          summary: "Sample commercial quote for small-business DMS rollout with 10 staff seats.",
+          driveUrl: "", starred: false, date: "2026-11-28"
         }
       ],
-      retrievalLog: [
-        {
-          time: "2026-11-22 17:15",
-          user: "Strategist",
-          dept: "Co",
-          mode: "Prompt QR",
-          query: "Show all management summaries",
-          filters: "DocType=MG",
-          matchedIds: ["01B8"]
-        }
-      ]
+      auditLog: [],
+      pendingTransfers: []
     };
 
-    // =========================================================================
-    // INDEXEDDB OFFLINE PERSISTENCE & JSON BACKUP
-    // =========================================================================
-    function getSerializableSnapshot() {
-      return {
-        schema: "DocfileDMS-v3DS-Index-v1",
-        exportedAt: new Date().toISOString(),
-        terminalDept: state.terminalDept,
-        selectedProject: state.selectedProject,
-        langEnabled: state.langEnabled,
-        selectedLang: state.selectedLang,
-        selectedDocType: state.selectedDocType,
-        sumFirst: state.sumFirst,
-        idCounter,
-        googleClientId: state.googleClientId,
-        projects: state.projects,
-        records: state.records,
-        retrievalLog: state.retrievalLog
-      };
-    }
-
-    function applySnapshot(data) {
-      if (!data || typeof data !== "object") return false;
-      if (Array.isArray(data.projects) && data.projects.length > 0) {
-        state.projects = data.projects.map(p => ({
-          code: String(p.code || "").slice(0, 2),
-          name: String(p.name || "Untitled"),
-          active: p.active !== false
-        })).filter(p => p.code.length === 2);
-      }
-      if (Array.isArray(data.records)) {
-        state.records = data.records.map(r => ({
-          id: String(r.id || ""),
-          filename: String(r.filename || ""),
-          project: String(r.project || "Dm"),
-          lang: String(r.lang || ""),
-          dept: String(r.dept || "Co"),
-          docType: String(r.docType || "SC"),
-          version: String(r.version || "v01"),
-          summary: String(r.summary || ""),
-          created: String(r.created || ""),
-          starred: Boolean(r.starred)
-        })).filter(r => r.id && r.filename);
-      }
-      if (Array.isArray(data.retrievalLog)) {
-        state.retrievalLog = data.retrievalLog.map(entry => ({
-          time: String(entry.time || ""),
-          user: String(entry.user || "Strategist"),
-          dept: String(entry.dept || "Co"),
-          mode: String(entry.mode || "Search"),
-          query: String(entry.query || ""),
-          filters: String(entry.filters || ""),
-          matchedIds: Array.isArray(entry.matchedIds) ? entry.matchedIds.map(String) : []
-        }));
-      }
-      if (typeof data.terminalDept === "string") state.terminalDept = data.terminalDept;
-      if (typeof data.selectedProject === "string") state.selectedProject = data.selectedProject;
-      if (typeof data.langEnabled === "boolean") state.langEnabled = data.langEnabled;
-      if (typeof data.selectedLang === "string") state.selectedLang = data.selectedLang;
-      if (typeof data.selectedDocType === "string") state.selectedDocType = data.selectedDocType;
-      if (typeof data.sumFirst === "boolean") state.sumFirst = data.sumFirst;
-      if (typeof data.idCounter === "number" && Number.isFinite(data.idCounter)) {
-        idCounter = Math.max(4, Math.floor(data.idCounter));
-      }
-      if (typeof data.googleClientId === "string" && data.googleClientId.trim()) {
-        state.googleClientId = data.googleClientId.trim();
-      }
-      return true;
-    }
-
-    function updateSyncBadge(label, tone = "ok") {
-      const badge = document.getElementById("syncStatusBadge");
-      const dot = document.getElementById("syncStatusDot");
-      const text = document.getElementById("syncStatusText");
-      if (!badge || !dot || !text) return;
-      text.textContent = label;
-      if (tone === "warn") {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200";
-        dot.className = "w-2 h-2 rounded-full bg-amber-500";
-      } else {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-      }
-    }
-
-    function openDatabase() {
-      return new Promise((resolve, reject) => {
-        if (typeof indexedDB === "undefined") {
-          reject(new Error("IndexedDB unavailable"));
-          return;
-        }
-        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
-        req.onupgradeneeded = e => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            db.createObjectStore(IDB_STORE, { keyPath: "key" });
-          }
-        };
-        req.onsuccess = e => resolve(e.target.result);
-        req.onerror = e => reject(e.target.error || new Error("IndexedDB open error"));
-      });
-    }
-
-    function persistState() {
-      const snapshot = getSerializableSnapshot();
-      try {
-        localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(snapshot));
-      } catch (e) {
-        // Ignore storage quota errors on fallback
-      }
-      if (!idbHandle) return;
-      try {
-        const tx = idbHandle.transaction(IDB_STORE, "readwrite");
-        const store = tx.objectStore(IDB_STORE);
-        store.put({ key: IDB_KEY, data: snapshot });
-        tx.oncomplete = () => updateSyncBadge("IndexedDB Saved", "ok");
-      } catch (e) {
-        updateSyncBadge("Local Fallback", "warn");
-      }
-    }
-
-    async function initPersistence() {
-      try {
-        idbHandle = await openDatabase();
-        const saved = await new Promise((resolve, reject) => {
-          const tx = idbHandle.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
-          req.onsuccess = () => resolve(req.result ? req.result.data : null);
-          req.onerror = () => reject(req.error);
-        });
-        if (saved) {
-          applySnapshot(saved);
-          updateSyncBadge("IndexedDB Restored", "ok");
-        } else {
-          persistState();
-          updateSyncBadge("IndexedDB Ready", "ok");
-        }
-      } catch (e) {
-        try {
-          const raw = localStorage.getItem(LS_FALLBACK_KEY);
-          if (raw) applySnapshot(JSON.parse(raw));
-        } catch (err) {
-          // Ignore malformed fallback
-        }
-        updateSyncBadge("Local Fallback", "warn");
-      }
-      try {
-        const storedCid = localStorage.getItem(LS_CLIENT_ID_KEY);
-        if (storedCid) {
-          const cleaned = storedCid.trim().replace(/^https?:\/\//i, "");
-          if (cleaned) state.googleClientId = cleaned;
-        }
-        if (!state.googleClientId) state.googleClientId = "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com";
-        const storedSync = localStorage.getItem(LS_LAST_SYNCED_KEY);
-        if (storedSync) driveState.lastSynced = storedSync;
-      } catch (e) {
-        // Ignore storage read errors
-      }
-      renderAllUI();
-    }
-
-    function exportDmsIndex() {
-      const snapshot = getSerializableSnapshot();
-      const jsonStr = JSON.stringify(snapshot, null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "dms_index.json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`Exported dms_index.json (${state.records.length} records)`);
-    }
-
-    function handleImportFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(String(e.target.result || ""));
-          if (!parsed || !Array.isArray(parsed.records) || !Array.isArray(parsed.projects)) {
-            showToast("Invalid dms_index.json structure");
-            return;
-          }
-          applySnapshot(parsed);
-          persistState();
-          renderAllUI();
-          showToast(`Imported ${state.records.length} records from dms_index.json`);
-        } catch (err) {
-          showToast("Could not parse dms_index.json");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    // =========================================================================
-    // GOOGLE DRIVE OAUTH SYNC (GIS + DRIVE API v3)
-    // =========================================================================
-    const driveState = {
-      status: "Offline Only", // "Offline Only" | "Connected" | "Syncing"
-      accessToken: null,
-      tokenExpiresAt: 0,
-      fileId: null,
-      lastSynced: "",
-      error: "",
-      tokenClient: null,
-      tokenClientForId: ""
-    };
-
-    function formatSyncTimestamp(isoStr) {
-      if (!isoStr) return "Never";
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return isoStr;
-      const pad = n => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function setDriveStatus(status, errorMsg = "") {
-      driveState.status = status;
-      driveState.error = errorMsg || "";
-      renderDriveSyncUI();
-    }
-
-    function isDriveConnected() {
-      return Boolean(driveState.accessToken && Date.now() < driveState.tokenExpiresAt);
-    }
-
-    function renderDriveSyncUI() {
-      const connected = isDriveConnected();
-      const syncing = driveState.status === "Syncing";
-      const statusLabel = syncing ? "Syncing" : (connected ? "Connected" : "Offline Only");
-      const lastSyncedPretty = formatSyncTimestamp(driveState.lastSynced);
-
-      // Legend tab elements
-      const badge = document.getElementById("driveStatusBadge");
-      const dot = document.getElementById("driveStatusDot");
-      const text = document.getElementById("driveStatusText");
-      const lastText = document.getElementById("driveLastSyncedText");
-      const fileIdText = document.getElementById("driveFileIdText");
-      const errBox = document.getElementById("driveErrorBox");
-      const cidInput = document.getElementById("driveClientIdInput");
-      const signInBtn = document.getElementById("driveSignInBtn");
-      const signOutBtn = document.getElementById("driveSignOutBtn");
-      const pullBtn = document.getElementById("drivePullBtn");
-      const saveBtn = document.getElementById("driveSaveBtn");
-
-      if (cidInput && document.activeElement !== cidInput) {
-        cidInput.value = state.googleClientId || "";
-      }
-      if (lastText) lastText.textContent = lastSyncedPretty;
-      if (fileIdText) fileIdText.textContent = driveState.fileId ? `ID: ${driveState.fileId.slice(0, 12)}...` : "";
-
-      if (badge && dot && text) {
-        text.textContent = statusLabel;
-        if (syncing) {
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0";
-          dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
-        } else if (connected) {
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0";
-          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-        } else {
-          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0";
-          dot.className = "w-2 h-2 rounded-full bg-slate-400";
-        }
-      }
-
-      if (errBox) {
-        if (driveState.error) {
-          errBox.textContent = driveState.error;
-          errBox.classList.remove("hidden");
-        } else {
-          errBox.textContent = "";
-          errBox.classList.add("hidden");
-        }
-      }
-
-      if (signInBtn && signOutBtn && pullBtn && saveBtn) {
-        signInBtn.disabled = syncing;
-        signInBtn.textContent = connected ? "Reconnect Google" : "Sign In with Google";
-        signOutBtn.disabled = !connected || syncing;
-        signOutBtn.className = (!connected || syncing)
-          ? "py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed"
-          : "py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold transition";
-
-        const syncDisabled = !connected || syncing;
-        pullBtn.disabled = syncDisabled;
-        saveBtn.disabled = syncDisabled;
-        pullBtn.className = syncDisabled
-          ? "py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed"
-          : "py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold transition";
-        saveBtn.className = syncDisabled
-          ? "py-2.5 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold transition disabled:cursor-not-allowed"
-          : "py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition";
-      }
-
-      // Home tab quick bar elements
-      const homeDot = document.getElementById("homeDriveDot");
-      const homeStatus = document.getElementById("homeDriveStatusText");
-      const homeLast = document.getElementById("homeDriveLastSynced");
-      const homePull = document.getElementById("homeDrivePullBtn");
-      const homeSave = document.getElementById("homeDriveSaveBtn");
-      const homeSetup = document.getElementById("homeDriveSetupBtn");
-
-      if (homeDot && homeStatus && homeLast) {
-        homeStatus.textContent = statusLabel;
-        if (syncing) {
-          homeDot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
-          homeStatus.className = "font-semibold text-amber-700";
-        } else if (connected) {
-          homeDot.className = "w-2 h-2 rounded-full bg-emerald-500 shrink-0";
-          homeStatus.className = "font-semibold text-emerald-700";
-        } else {
-          homeDot.className = "w-2 h-2 rounded-full bg-slate-400 shrink-0";
-          homeStatus.className = "font-semibold text-slate-600";
-        }
-        homeLast.textContent = driveState.error
-          ? driveState.error
-          : (driveState.lastSynced ? `Last synced: ${lastSyncedPretty}` : "Offline IndexedDB active");
-      }
-      if (homePull && homeSave && homeSetup) {
-        homePull.classList.toggle("hidden", !connected);
-        homeSave.classList.toggle("hidden", !connected);
-        homePull.disabled = syncing;
-        homeSave.disabled = syncing;
-        homeSetup.textContent = connected ? "Drive" : "Setup";
-      }
-    }
-
-    function saveClientId(val) {
-      const clean = String(val || "").trim().replace(/^https?:\/\//i, "");
-      state.googleClientId = clean;
-      try {
-        if (clean) localStorage.setItem(LS_CLIENT_ID_KEY, clean);
-        else localStorage.removeItem(LS_CLIENT_ID_KEY);
-      } catch (e) {
-        // Ignore storage errors
-      }
-      persistState();
-    }
-
-    function ensureDriveClient() {
-      const clientId = (state.googleClientId || "").trim();
-      if (!clientId) {
-        setDriveStatus("Offline Only", "Enter your Google OAuth Client ID first (or continue Offline Only).");
-        return null;
-      }
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        setDriveStatus("Offline Only", "Device is offline. Local IndexedDB continues working normally.");
-        return null;
-      }
-      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-        setDriveStatus("Offline Only", "Google Identity Services unavailable (offline or blocked). Continuing in Offline Only mode.");
-        return null;
-      }
-      if (!driveState.tokenClient || driveState.tokenClientForId !== clientId) {
-        driveState.tokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: DRIVE_SCOPE,
-          callback: tokenResponse => {
-            if (!tokenResponse) {
-              setDriveStatus("Offline Only", "No OAuth response received.");
-              return;
-            }
-            if (tokenResponse.error) {
-              setDriveStatus("Offline Only", `OAuth error: ${tokenResponse.error_description || tokenResponse.error}`);
-              return;
-            }
-            driveState.accessToken = tokenResponse.access_token;
-            const expiresSec = Number(tokenResponse.expires_in || 3600);
-            driveState.tokenExpiresAt = Date.now() + Math.max(60, expiresSec - 30) * 1000;
-            setDriveStatus("Connected", "");
-            showToast("Connected to Google Drive");
-          },
-          error_callback: err => {
-            const msg = err && err.message ? err.message : "Google Sign-In popup closed or blocked.";
-            setDriveStatus("Offline Only", msg);
-          }
-        });
-        driveState.tokenClientForId = clientId;
-      }
-      return driveState.tokenClient;
-    }
-
-    function signInWithGoogle() {
-      const client = ensureDriveClient();
-      if (!client) return;
-      try {
-        client.requestAccessToken({ prompt: isDriveConnected() ? "" : "select_account" });
-      } catch (e) {
-        setDriveStatus("Offline Only", e.message || "Could not open Google Sign-In.");
-      }
-    }
-
-    function signOutFromGoogle() {
-      const token = driveState.accessToken;
-      driveState.accessToken = null;
-      driveState.tokenExpiresAt = 0;
-      driveState.fileId = null;
-      if (token && window.google && window.google.accounts && window.google.accounts.oauth2) {
-        try {
-          window.google.accounts.oauth2.revoke(token, () => {});
-        } catch (e) {
-          // Ignore revoke error on sign out
-        }
-      }
-      setDriveStatus("Offline Only", "");
-      showToast("Signed out of Google Drive");
-    }
-
-    async function locateDriveIndexFile() {
-      const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
-      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive&pageSize=1`;
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${driveState.accessToken}` }
-      });
-      if (res.status === 401) {
-        driveState.accessToken = null;
-        driveState.tokenExpiresAt = 0;
-        throw new Error("Google session expired. Please Sign In again.");
-      }
-      if (!res.ok) {
-        throw new Error(`Drive search failed (${res.status})`);
-      }
-      const data = await res.json();
-      if (data && Array.isArray(data.files) && data.files.length > 0) {
-        driveState.fileId = data.files[0].id;
-        return driveState.fileId;
-      }
-      driveState.fileId = null;
-      return null;
-    }
-
-    function mergeRemoteSnapshot(remote) {
-      if (!remote || typeof remote !== "object") {
-        throw new Error("Remote dms_index.json is not a valid object.");
-      }
-      let addedProjects = 0;
-      let addedRecords = 0;
-      let addedLogs = 0;
-
-      // 1. Merge Projects without losing local active/archived projects
-      if (Array.isArray(remote.projects)) {
-        const localCodes = new Set(state.projects.map(p => p.code.toLowerCase()));
-        remote.projects.forEach(rp => {
-          const code = String(rp.code || "").slice(0, 2);
-          if (code.length === 2 && !localCodes.has(code.toLowerCase())) {
-            state.projects.push({
-              code,
-              name: String(rp.name || "Untitled"),
-              active: rp.active !== false
-            });
-            localCodes.add(code.toLowerCase());
-            addedProjects += 1;
-          }
-        });
-      }
-
-      // 2. Merge Records by unique 4-char Global ID without losing local records
-      if (Array.isArray(remote.records)) {
-        const localById = new Map(state.records.map(r => [r.id, r]));
-        remote.records.forEach(rr => {
-          const id = String(rr.id || "");
-          const filename = String(rr.filename || "");
-          if (!id || !filename) return;
-          const existing = localById.get(id);
-          if (!existing) {
-            const newRec = {
-              id,
-              filename,
-              project: String(rr.project || "Dm"),
-              lang: String(rr.lang || ""),
-              dept: String(rr.dept || "Co"),
-              docType: String(rr.docType || "SC"),
-              version: String(rr.version || "v01"),
-              summary: String(rr.summary || ""),
-              created: String(rr.created || ""),
-              starred: Boolean(rr.starred)
-            };
-            state.records.push(newRec);
-            localById.set(id, newRec);
-            addedRecords += 1;
-          } else {
-            // Preserve local edits; union starred state so pinned items aren't lost
-            if (rr.starred && !existing.starred) existing.starred = true;
-          }
-        });
-        state.records.sort((a, b) => String(b.created || "").localeCompare(String(a.created || "")));
-      }
-
-      // 3. Merge Retrieval Logs without losing local entries
-      if (Array.isArray(remote.retrievalLog)) {
-        const logKey = e => `${e.time || ""}|${e.mode || ""}|${e.query || ""}|${e.dept || ""}`;
-        const seen = new Set(state.retrievalLog.map(logKey));
-        remote.retrievalLog.forEach(rl => {
-          const entry = {
-            time: String(rl.time || ""),
-            user: String(rl.user || "Strategist"),
-            dept: String(rl.dept || "Co"),
-            mode: String(rl.mode || "Search"),
-            query: String(rl.query || ""),
-            filters: String(rl.filters || ""),
-            matchedIds: Array.isArray(rl.matchedIds) ? rl.matchedIds.map(String) : []
-          };
-          const key = logKey(entry);
-          if (!seen.has(key)) {
-            state.retrievalLog.push(entry);
-            seen.add(key);
-            addedLogs += 1;
-          }
-        });
-        state.retrievalLog.sort((a, b) => String(b.time || "").localeCompare(String(a.time || "")));
-      }
-
-      if (typeof remote.idCounter === "number" && Number.isFinite(remote.idCounter)) {
-        idCounter = Math.max(idCounter, Math.floor(remote.idCounter), state.records.length + 1);
-      }
-
-      return { addedProjects, addedRecords, addedLogs };
-    }
-
-    function recordSyncSuccess() {
-      const nowIso = new Date().toISOString();
-      driveState.lastSynced = nowIso;
-      try {
-        localStorage.setItem(LS_LAST_SYNCED_KEY, nowIso);
-      } catch (e) {
-        // Ignore storage errors
-      }
-      setDriveStatus("Connected", "");
-    }
-
-    async function pullAndMergeFromDrive() {
-      if (!isDriveConnected()) {
-        setDriveStatus("Offline Only", "Sign in with Google first to pull from Drive.");
-        return;
-      }
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        setDriveStatus("Offline Only", "Device is offline. Local IndexedDB data is intact.");
-        return;
-      }
-      setDriveStatus("Syncing", "");
-      try {
-        const fileId = await locateDriveIndexFile();
-        if (!fileId) {
-          setDriveStatus("Connected", "No dms_index.json found on Drive yet. Tap 'Save to Drive' to create it.");
-          return;
-        }
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-          headers: { Authorization: `Bearer ${driveState.accessToken}` }
-        });
-        if (res.status === 401) {
-          driveState.accessToken = null;
-          driveState.tokenExpiresAt = 0;
-          throw new Error("Google session expired. Please Sign In again.");
-        }
-        if (!res.ok) {
-          throw new Error(`Drive download failed (${res.status})`);
-        }
-        const remoteJson = await res.json();
-        const stats = mergeRemoteSnapshot(remoteJson);
-        persistState();
-        recordSyncSuccess();
-        renderAllUI();
-        showToast(`Merged from Drive (+${stats.addedRecords} records, +${stats.addedProjects} projects)`);
-      } catch (err) {
-        setDriveStatus(isDriveConnected() ? "Connected" : "Offline Only", err.message || "Pull failed.");
-      }
-    }
-
-    async function createDriveIndexFile(jsonPayload) {
-      const boundary = "docfile_dms_boundary_" + Date.now();
-      const metadata = JSON.stringify({
-        name: DRIVE_FILENAME,
-        mimeType: "application/json"
-      });
-      const multipartBody =
-        `--${boundary}
-` +
-        `Content-Type: application/json; charset=UTF-8
-
-` +
-        `${metadata}
-` +
-        `--${boundary}
-` +
-        `Content-Type: application/json; charset=UTF-8
-
-` +
-        `${jsonPayload}
-` +
-        `--${boundary}--`;
-
-      const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${driveState.accessToken}`,
-          "Content-Type": `multipart/related; boundary=${boundary}`
-        },
-        body: multipartBody
-      });
-      if (res.status === 401) {
-        driveState.accessToken = null;
-        driveState.tokenExpiresAt = 0;
-        throw new Error("Google session expired. Please Sign In again.");
-      }
-      if (!res.ok) {
-        throw new Error(`Drive create failed (${res.status})`);
-      }
-      const created = await res.json();
-      driveState.fileId = created.id || null;
-      return created;
-    }
-
-    async function saveToDrive() {
-      if (!isDriveConnected()) {
-        setDriveStatus("Offline Only", "Sign in with Google first to save to Drive.");
-        return;
-      }
-      if (typeof navigator !== "undefined" && navigator.onLine === false) {
-        setDriveStatus("Offline Only", "Device is offline. Changes are safely saved in IndexedDB.");
-        return;
-      }
-      setDriveStatus("Syncing", "");
-      try {
-        const snapshot = getSerializableSnapshot();
-        delete snapshot.googleClientId; // Keep OAuth Client ID local to device
-        const jsonPayload = JSON.stringify(snapshot, null, 2);
-
-        if (!driveState.fileId) {
-          await locateDriveIndexFile();
-        }
-
-        if (driveState.fileId) {
-          const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveState.fileId)}?uploadType=media&fields=id,name,modifiedTime`, {
-            method: "PATCH",
-            headers: {
-              Authorization: `Bearer ${driveState.accessToken}`,
-              "Content-Type": "application/json; charset=UTF-8"
-            },
-            body: jsonPayload
-          });
-          if (res.status === 404) {
-            driveState.fileId = null;
-            await createDriveIndexFile(jsonPayload);
-          } else if (res.status === 401) {
-            driveState.accessToken = null;
-            driveState.tokenExpiresAt = 0;
-            throw new Error("Google session expired. Please Sign In again.");
-          } else if (!res.ok) {
-            throw new Error(`Drive update failed (${res.status})`);
-          }
-        } else {
-          await createDriveIndexFile(jsonPayload);
-        }
-
-        recordSyncSuccess();
-        showToast("Saved dms_index.json to Google Drive");
-      } catch (err) {
-        setDriveStatus(isDriveConnected() ? "Connected" : "Offline Only", err.message || "Save to Drive failed.");
-      }
-    }
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
-    function generateNextId() {
-      const seed = 1000 + idCounter * 37;
-      const n1 = Math.floor((seed / 900) % SAFE_CHARS.length);
-      const n2 = Math.floor((seed / 30) % SAFE_CHARS.length);
-      const n4 = (seed + 7) % SAFE_CHARS.length;
-      return "0" + SAFE_CHARS[n1 % 10] + SAFE_CHARS[10 + (n2 % 23)] + SAFE_CHARS[n4 % 10];
-    }
-
-    function getPreviewId() {
-      return generateNextId();
-    }
-
-    function buildFilename() {
-      const langPart = state.langEnabled ? state.selectedLang : "";
-      const uid = getPreviewId();
-      return state.selectedProject + langPart + state.terminalDept + state.selectedDocType + "v01_" + uid;
-    }
+    const drive = { token: null, fileId: null, tokenClient: null };
+    let guideOn = false;
+    let scanStream = null;
+    let scanTimer = null;
 
     function showToast(msg) {
-      const bar = document.getElementById("toastBar");
-      bar.textContent = msg;
-      bar.classList.remove("opacity-0", "pointer-events-none");
-      bar.classList.add("opacity-100");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        bar.classList.add("opacity-0", "pointer-events-none");
-        bar.classList.remove("opacity-100");
-      }, 2000);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    function copyText(text, label) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
-      } else {
-        fallbackCopy(text, label);
+    function nextGlobalId() {
+      const chars = "0123456789ABCDEFGHJKMNPQRSTUVWXYZ";
+      let n = state.idSeq + 1;
+      let out = "";
+      for (let i = 0; i < 4; i++) {
+        out = chars[n % chars.length] + out;
+        n = Math.floor(n / chars.length);
       }
+      return out;
     }
 
-    function fallbackCopy(text, label) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
+    function buildFilename(proj, lang, dept, docType, ver, id) {
+      return `${proj}${lang || ""}${dept}${docType}${ver}_${id}`;
+    }
+
+    function projectName(code) {
+      const p = state.projects.find(x => x.code === code);
+      return p ? p.name : code;
+    }
+
+    function saveLocal() {
       try {
-        document.execCommand("copy");
-        showToast(label);
-      } catch (e) {
-        showToast("Copy unavailable");
-      }
-      document.body.removeChild(ta);
+        localStorage.setItem(LS_STATE_KEY, JSON.stringify({
+          dept: state.dept, project: state.project, idSeq: state.idSeq,
+          clientId: state.clientId, lastSynced: state.lastSynced,
+          projects: state.projects, records: state.records,
+          auditLog: state.auditLog, pendingTransfers: state.pendingTransfers
+        }));
+      } catch (e) {}
     }
 
-    function toggleStarRecord(id) {
-      const rec = state.records.find(r => r.id === id);
-      if (!rec) return;
-      rec.starred = !rec.starred;
-      persistState();
-      renderAllUI();
-      const starredCount = state.records.filter(r => r.starred).length;
-      if (rec.starred && starredCount > 4) {
-        showToast(`Starred (${starredCount}/4) — Overflow Alert active`);
-      } else {
-        showToast(rec.starred ? `Starred ${rec.filename}` : `Unstarred ${rec.filename}`);
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LS_STATE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.dept && MASTER_LEGEND[d.dept]) state.dept = d.dept;
+          if (d.project) state.project = d.project;
+          if (typeof d.idSeq === "number") state.idSeq = d.idSeq;
+          if (d.clientId) state.clientId = String(d.clientId).trim();
+          if (d.lastSynced) state.lastSynced = d.lastSynced;
+          if (Array.isArray(d.projects) && d.projects.length) {
+            state.projects = d.projects.map(p => (p.code === "CW" || p.code === "Cw") ? { code: "Cw", name: "Company-Wide" } : p);
+          }
+          if (Array.isArray(d.records) && d.records.length) state.records = d.records;
+          if (Array.isArray(d.auditLog)) state.auditLog = d.auditLog;
+          if (Array.isArray(d.pendingTransfers)) state.pendingTransfers = d.pendingTransfers;
+        }
+        guideOn = localStorage.getItem(LS_GUIDE_KEY) === "1";
+        if (localStorage.getItem(LS_THEME_KEY) === "dark") {
+          document.body.classList.add("dark-mode");
+        }
+      } catch (e) {}
+      if (!MASTER_LEGEND[state.dept].types.includes(state.docType)) {
+        state.docType = MASTER_LEGEND[state.dept].types[0];
       }
     }
 
-    function buildQrPayload(rec) {
-      return JSON.stringify({
-        sys: "DocfileDMS-v3DS",
-        uid: rec.id,
-        file: rec.filename,
-        proj: rec.project,
-        dept: rec.dept,
-        type: rec.docType,
-        ver: rec.version,
-        created: rec.created,
-        meta: rec.summary,
-        offline_verify: "LOCKED_GLOBAL_KEY_" + rec.id + "_ACTIVE_INDEX_SYNC_READY"
+    function applyHeaderUI() {
+      const inSetup = state.view === "settings";
+      const gBtn = document.getElementById("guideBtn");
+      gBtn.classList.toggle("hidden", inSetup);
+      gBtn.textContent = guideOn ? "Guide: ON" : "Guide: OFF";
+      gBtn.classList.toggle("active", guideOn);
+
+      ["hintHome", "hintFile", "hintFind"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", inSetup || !guideOn);
       });
+
+      const isDark = document.body.classList.contains("dark-mode");
+      document.getElementById("themeBtn").textContent = isDark ? "Day Mode" : "Night Mode";
     }
 
-    function renderDeterministicQrSvg(seedText) {
-      const size = 21;
-      const cell = 7;
-      const dim = size * cell;
-      let hash = 2166136261;
-      for (let i = 0; i < seedText.length; i++) {
-        hash ^= seedText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    function stopScanner() {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
       }
+      document.getElementById("scanVideo").classList.add("hidden");
+      document.getElementById("stopScanBtn").classList.add("hidden");
+    }
 
-      const isFinder = (r, c) => {
-        const inBox = (br, bc) => r >= br && r < br + 7 && c >= bc && c < bc + 7;
-        return inBox(0, 0) || inBox(0, size - 7) || inBox(size - 7, 0);
-      };
-      const finderPixel = (r, c) => {
-        const lr = r < 7 ? r : r - (size - 7);
-        const lc = c < 7 ? c : c - (size - 7);
-        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-        return false;
-      };
+    function switchView(v) {
+      stopScanner();
+      state.view = v;
+      if (v === "settings" && guideOn) {
+        guideOn = false;
+        try { localStorage.setItem(LS_GUIDE_KEY, "0"); } catch (e) {}
+      }
+      ["home", "file", "find", "settings"].forEach(name => {
+        const cap = name.charAt(0).toUpperCase() + name.slice(1);
+        document.getElementById("view" + cap).classList.toggle("hidden", name !== v);
+      });
+      document.getElementById("settingsBtn").classList.toggle("active", v === "settings");
+      render();
+    }
 
+    function makeQRCodeSVG(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      const size = 21, cell = 6;
       let rects = "";
+      function isFinder(r, c) {
+        return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      }
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           let on = false;
           if (isFinder(r, c)) {
-            on = finderPixel(r, c);
+            const lr = r < 7 ? r : r - (size - 7);
+            const lc = c < 7 ? c : c - (size - 7);
+            on = (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4));
           } else {
-            const bit = ((hash >>> ((r * size + c) % 24)) ^ (r * 31 + c * 17 + seedText.length)) & 1;
-            on = bit === 1;
+            h ^= (r * 31 + c * 17); h = Math.imul(h, 16777619);
+            on = ((h >>> 0) % 2 === 0);
           }
-          if (on) {
-            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0f172a" />`;
-          }
+          if (on) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#111827"/>`;
         }
       }
-      return `<svg width="${dim}" height="${dim}" viewBox="0 0 ${dim} ${dim}" class="rounded-lg border border-slate-200 p-1 bg-white" role="img" aria-label="Document QR Code">${rects}</svg>`;
+      return `<svg width="${size * cell}" height="${size * cell}" viewBox="0 0 ${size * cell} ${size * cell}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
     }
 
-    function openQrModal(rec) {
-      const payload = buildQrPayload(rec);
-      document.getElementById("qrSvgContainer").innerHTML = renderDeterministicQrSvg(payload);
-      document.getElementById("qrBadgeFilename").textContent = rec.filename;
-      document.getElementById("qrBadgeDept").textContent = `Dept: ${rec.dept} • Project: ${rec.project} • Permanent ID: _${rec.id}`;
-      document.getElementById("qrBadgeSummary").textContent = rec.summary;
-      document.getElementById("qrPayloadText").textContent = payload;
-      document.getElementById("qrPayloadLen").textContent = `${payload.length} chars (target 300–600)`;
-      document.getElementById("copyQrPayloadBtn").onclick = () => copyText(payload, "QR payload copied");
-      document.getElementById("qrModal").classList.remove("hidden");
-    }
-
-    function renderAllUI() {
-      renderHomeUI();
-      renderEntryUI();
-      renderSearchUI(document.getElementById("searchInput").value.trim(), "Forward Pre-Filter");
-      renderMasterLegendUI();
-      renderDriveSyncUI();
-    }
-
-    // =========================================================================
-    // RENDER: PERSONAL HOME VIEW (4/4 STARRED CARDS + OVERFLOW ALERT)
-    // =========================================================================
-    function renderHomeUI() {
-      const starred = state.records.filter(r => r.starred);
-      const count = starred.length;
-      const badge = document.getElementById("homeStarCountBadge");
-      const alertBox = document.getElementById("homeOverflowAlert");
-      const overflowText = document.getElementById("homeOverflowText");
-      const toggleOverflowBtn = document.getElementById("toggleOverflowBtn");
-      const list = document.getElementById("homeStarredList");
-
-      badge.textContent = `${count} / 4`;
-      if (count > 4) {
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300";
-        alertBox.classList.remove("hidden");
-        const extra = count - 4;
-        overflowText.textContent = `+${extra} more starred beyond the 4-card cap.`;
-        toggleOverflowBtn.textContent = state.showAllOverflow ? "Cap at 4" : `Show All (${count})`;
-      } else if (count === 4) {
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200";
-        alertBox.classList.add("hidden");
-        state.showAllOverflow = false;
-      } else {
-        badge.className = "px-2.5 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-200";
-        alertBox.classList.add("hidden");
-        state.showAllOverflow = false;
-      }
-
-      if (count === 0) {
-        list.innerHTML = `<div class="p-4 text-center rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">No starred Priority Actions yet. Star up to 4 records in Entry or Search.</div>`;
-        return;
-      }
-
-      const visibleCards = state.showAllOverflow ? starred : starred.slice(0, 4);
-      list.innerHTML = visibleCards.map((rec, idx) => `
-        <div class="p-3 rounded-xl border ${idx >= 4 ? "border-amber-300 bg-amber-50/40" : "border-slate-200 bg-slate-50/70"} space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="mono text-xs font-extrabold text-slate-900">${rec.filename}</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-100 text-blue-800">${rec.docType}</span>
-              ${idx >= 4 ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-200 text-amber-950">Overflow</span>` : ""}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-home-star="${rec.id}" class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold" aria-label="Unstar ${rec.filename}">★</button>
-              <button type="button" data-home-qr="${rec.id}" class="px-2 py-0.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[10px] font-bold text-slate-800">QR</button>
-            </div>
-          </div>
-          <p class="text-xs text-slate-700 leading-snug">${rec.summary}</p>
-          <div class="text-[10px] text-slate-400 mono">${rec.created} • Project ${rec.project}</div>
+    function openDetailModal(rec) {
+      document.getElementById("modalTitle").textContent = `${projectName(rec.project)} · ${TYPE_LABELS[rec.docType] || rec.docType}`;
+      const payload = `${rec.filename} | ${rec.summary}`;
+      document.getElementById("modalBody").innerHTML = `
+        <div class="card" style="cursor:default;">
+          <div class="mono" style="font-weight:800;font-size:14px;">${rec.filename}</div>
+          <div class="card-meta">Dept: ${rec.dept} · Version: ${rec.ver} · Global ID: _${rec.id}</div>
+          <div class="card-summary">${rec.summary}</div>
         </div>
-      `).join("");
-
-      list.querySelectorAll("[data-home-star]").forEach(btn => {
-        btn.addEventListener("click", () => toggleStarRecord(btn.getAttribute("data-home-star")));
-      });
-      list.querySelectorAll("[data-home-qr]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const rec = state.records.find(r => r.id === btn.getAttribute("data-home-qr"));
-          if (rec) openQrModal(rec);
-        });
-      });
-    }
-
-    // =========================================================================
-    // RENDER: LIVE APP (ENTRY, SEARCH, MASTER LEGEND)
-    // =========================================================================
-    function renderEntryUI() {
-      const activeProjects = state.projects.filter(p => p.active);
-      if (!activeProjects.some(p => p.code === state.selectedProject) && activeProjects.length > 0) {
-        state.selectedProject = activeProjects[0].code;
-      }
-
-      const projSel = document.getElementById("projectSelect");
-      projSel.innerHTML = activeProjects.map(p =>
-        `<option value="${p.code}" ${p.code === state.selectedProject ? "selected" : ""}>${p.code} — ${p.name}</option>`
-      ).join("");
-
-      const langBtn = document.getElementById("langToggleBtn");
-      const langSel = document.getElementById("langSelect");
-      if (state.langEnabled) {
-        langBtn.textContent = "ON (+2 chars)";
-        langBtn.setAttribute("aria-pressed", "true");
-        langBtn.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white transition";
-        langSel.disabled = false;
-        langSel.className = "w-full rounded-xl border border-blue-400 bg-white px-3 py-2 text-xs font-semibold text-slate-900 transition";
-      } else {
-        langBtn.textContent = "OFF (Standard)";
-        langBtn.setAttribute("aria-pressed", "false");
-        langBtn.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 transition";
-        langSel.disabled = true;
-        langSel.className = "w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-400 transition";
-      }
-      langSel.value = state.selectedLang;
-
-      const grid = document.getElementById("docTypeGrid");
-      grid.innerHTML = state.docTypes.map(dt => {
-        const active = dt.code === state.selectedDocType;
-        return `
-          <button type="button" data-dt="${dt.code}" class="dt-tile p-2.5 rounded-xl border text-left transition ${
-            active
-              ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-              : "bg-slate-50 text-slate-800 border-slate-200 hover:border-blue-400"
-          }">
-            <div class="flex items-center justify-between">
-              <span class="mono text-xs font-extrabold">${dt.code}</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${
-                active ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
-              }">${dt.key}</span>
-            </div>
-            <div class="text-[11px] font-semibold mt-1 truncate">${dt.label}</div>
-          </button>
-        `;
-      }).join("");
-
-      grid.querySelectorAll(".dt-tile").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.selectedDocType = btn.getAttribute("data-dt");
-          persistState();
-          renderEntryUI();
-        });
-      });
-
-      const fname = buildFilename();
-      document.getElementById("liveFilename").textContent = fname;
-      document.getElementById("autoDeptBadge").textContent = state.terminalDept;
-      document.getElementById("autoIdBadge").textContent = "_" + getPreviewId();
-      document.getElementById("charCountBadge").textContent = `${fname.length} chars • Global ID`;
-
-      // Recent records
-      document.getElementById("recordCountLabel").textContent = String(state.records.length);
-      const list = document.getElementById("recentRecordsList");
-      list.innerHTML = state.records.slice(0, 6).map(rec => `
-        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-xs font-extrabold text-slate-900">${rec.filename}</span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-entry-star="${rec.id}" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border transition ${
-                rec.starred ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-white text-slate-500 border-slate-300 hover:border-amber-400"
-              }" aria-label="Toggle star">${rec.starred ? "★" : "☆"}</button>
-              <button type="button" data-qr-id="${rec.id}" class="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-bold">QR Badge</button>
-            </div>
-          </div>
-          <p class="text-[11px] text-slate-600 line-clamp-2">${rec.summary}</p>
+        <div id="mQrBox" class="qr-frame hidden">
+          <div id="mQrSvgWrap">${makeQRCodeSVG(payload)}</div>
+          <div class="mono" style="font-weight:800;font-size:13px;">${rec.filename}</div>
+          <button id="mSaveQrBtn" class="btn-secondary" type="button" style="width:100%;">Save QR Image</button>
         </div>
-      `).join("");
-
-      list.querySelectorAll("[data-entry-star]").forEach(btn => {
-        btn.addEventListener("click", () => toggleStarRecord(btn.getAttribute("data-entry-star")));
-      });
-      list.querySelectorAll("[data-qr-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const rec = state.records.find(r => r.id === btn.getAttribute("data-qr-id"));
-          if (rec) openQrModal(rec);
-        });
-      });
-    }
-
-    function renderSearchUI(queryText = "", modeLabel = "Forward Pre-Filter") {
-      // SUM-First toggle button state
-      const sumBtn = document.getElementById("sumToggleBtn");
-      if (state.sumFirst) {
-        sumBtn.textContent = "SUM-First: ON";
-        sumBtn.setAttribute("aria-pressed", "true");
-        sumBtn.className = "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white transition";
-      } else {
-        sumBtn.textContent = "SUM-First: OFF";
-        sumBtn.setAttribute("aria-pressed", "false");
-        sumBtn.className = "px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700 transition";
-      }
-
-      // Render Project Legend Pills
-      const projPills = document.getElementById("legendProjectPills");
-      projPills.innerHTML = state.projects.filter(p => p.active).map(p => {
-        const active = state.filterProject === p.code;
-        return `<button type="button" data-filter-proj="${p.code}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
-          active ? "bg-blue-600 text-white border-blue-600" : "bg-white text-slate-700 border-slate-300 hover:border-blue-400"
-        }">${p.code}: ${p.name}</button>`;
-      }).join("");
-
-      projPills.querySelectorAll("[data-filter-proj]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const code = btn.getAttribute("data-filter-proj");
-          state.filterProject = state.filterProject === code ? null : code;
-          renderSearchUI(document.getElementById("searchInput").value.trim(), "Forward Pre-Filter");
-        });
-      });
-
-      // Render DocType Legend Pills
-      const dtPills = document.getElementById("legendDocTypePills");
-      dtPills.innerHTML = state.docTypes.map(dt => {
-        const active = state.filterDocType === dt.code;
-        return `<button type="button" data-filter-dt="${dt.code}" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
-          active ? "bg-emerald-600 text-white border-emerald-600" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400"
-        }">${dt.code}: ${dt.label}</button>`;
-      }).join("");
-
-      dtPills.querySelectorAll("[data-filter-dt]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const code = btn.getAttribute("data-filter-dt");
-          state.filterDocType = state.filterDocType === code ? null : code;
-          renderSearchUI(document.getElementById("searchInput").value.trim(), "Forward Pre-Filter");
-        });
-      });
-
-      // Filter records
-      const q = queryText.toLowerCase();
-      let matches = state.records.filter(r => {
-        if (state.filterProject && r.project !== state.filterProject) return false;
-        if (state.filterDocType && r.docType !== state.filterDocType) return false;
-        if (q && modeLabel === "Forward Pre-Filter") {
-          return r.filename.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q);
-        }
-        return true;
-      });
-
-      // SUM-First sorting: MGMT SUM (MG) records surface first
-      if (state.sumFirst) {
-        matches = [...matches].sort((a, b) => {
-          const aSum = a.docType === "MG" ? 1 : 0;
-          const bSum = b.docType === "MG" ? 1 : 0;
-          return bSum - aSum;
-        });
-      }
-
-      document.getElementById("gatewayModeBadge").textContent = state.sumFirst ? `${modeLabel} • SUM-First` : modeLabel;
-      document.getElementById("gatewayCountBadge").textContent = `${matches.length} ${matches.length === 1 ? "match" : "matches"}`;
-
-      const activeFilters = [];
-      if (state.filterProject) activeFilters.push("Project=" + state.filterProject);
-      if (state.filterDocType) activeFilters.push("DocType=" + state.filterDocType);
-
-      if (queryText) {
-        document.getElementById("gatewayHeadline").textContent = `${matches.length} matching record${matches.length === 1 ? "" : "s"} found`;
-        document.getElementById("gatewaySubtext").textContent = activeFilters.length
-          ? `Gateway inferred & applied: ${activeFilters.join(" + ")}`
-          : `Searched full metadata across ${state.records.length} records.`;
-      } else if (activeFilters.length) {
-        document.getElementById("gatewayHeadline").textContent = `Pre-filtered to ${matches.length} record${matches.length === 1 ? "" : "s"}`;
-        document.getElementById("gatewaySubtext").textContent = `Active Legend pills: ${activeFilters.join(" + ")}`;
-      } else {
-        document.getElementById("gatewayHeadline").textContent = `All ${matches.length} filed records ready`;
-        document.getElementById("gatewaySubtext").textContent = state.sumFirst
-          ? "Summary-First active: concise summaries surface above metadata."
-          : "Full metadata view active. Tap SUM-First to lead with summaries.";
-      }
-
-      const resList = document.getElementById("searchResultsList");
-      if (matches.length === 0) {
-        resList.innerHTML = `<div class="p-4 text-center rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">No records match the current filters. Tap Clear Pills to reset.</div>`;
-      } else if (state.sumFirst) {
-        resList.innerHTML = matches.map(rec => `
-          <div class="p-3 rounded-xl border ${rec.docType === "MG" ? "border-emerald-300 bg-emerald-50/40" : "border-slate-200 bg-slate-50/70"} space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-xs font-bold text-slate-900 leading-snug">${rec.summary}</p>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-res-star="${rec.id}" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
-                  rec.starred ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-white text-slate-500 border-slate-300"
-                }">${rec.starred ? "★" : "☆"}</button>
-                <button type="button" data-res-qr="${rec.id}" class="px-2 py-0.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[10px] font-bold text-slate-800">QR</button>
-              </div>
-            </div>
-            <div class="pt-1.5 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap text-[10px] text-slate-500">
-              <div class="flex items-center gap-1.5">
-                <span class="mono font-bold text-slate-700">${rec.filename}</span>
-                <span class="px-1.5 py-0.5 rounded font-bold ${rec.docType === "MG" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"}">${rec.docType === "MG" ? "MGMT SUM" : rec.docType}</span>
-              </div>
-              <span class="mono">${rec.created}</span>
-            </div>
-          </div>
-        `).join("");
-      } else {
-        resList.innerHTML = matches.map(rec => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="mono text-xs font-extrabold text-slate-900">${rec.filename}</span>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-200 text-slate-700">${rec.docType}</span>
-                <span class="text-[10px] text-slate-400 mono">${rec.created}</span>
-              </div>
-              <p class="text-[11px] text-slate-600 mt-1">${rec.summary}</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-res-star="${rec.id}" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${
-                rec.starred ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-white text-slate-500 border-slate-300"
-              }">${rec.starred ? "★" : "☆"}</button>
-              <button type="button" data-res-qr="${rec.id}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-blue-500 text-[10px] font-bold text-slate-800">QR</button>
-            </div>
-          </div>
-        `).join("");
-      }
-
-      resList.querySelectorAll("[data-res-star]").forEach(btn => {
-        btn.addEventListener("click", () => toggleStarRecord(btn.getAttribute("data-res-star")));
-      });
-      resList.querySelectorAll("[data-res-qr]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const rec = state.records.find(r => r.id === btn.getAttribute("data-res-qr"));
-          if (rec) openQrModal(rec);
-        });
-      });
-
-      // Render Retrieval Log
-      document.getElementById("logCount").textContent = String(state.retrievalLog.length);
-      document.getElementById("retrievalLogList").innerHTML = state.retrievalLog.map(entry => `
-        <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-600">
-          <div class="flex items-center justify-between font-bold text-slate-800">
-            <span>${entry.mode} • ${entry.user} (${entry.dept})</span>
-            <span class="mono text-slate-400">${entry.time}</span>
-          </div>
-          <div class="mt-0.5">"${entry.query}" → ${entry.filters || "All"} (IDs: ${entry.matchedIds.join(", ") || "None"})</div>
+        <button id="mOpenDocBtn" class="btn-primary" type="button">Open Document</button>
+        <div class="btn-row">
+          <button id="mVersionBtn" class="btn-secondary" type="button">Update Version</button>
+          <button id="mTransferBtn" class="btn-secondary" type="button">Transfer Dept</button>
         </div>
-      `).join("");
-    }
-
-    function runReverseInference(query, modeLabel = "Reverse AI Inference") {
-      const q = query.toLowerCase();
-      state.filterProject = null;
-      state.filterDocType = null;
-
-      if (q.includes("quote")) state.filterDocType = "QT";
-      else if (q.includes("summary") || q.includes("summaries") || q.includes("mgmt")) state.filterDocType = "MG";
-      else if (q.includes("prd") || q.includes("requirement")) state.filterDocType = "PR";
-      else if (q.includes("report") || q.includes("training") || q.includes("admin")) state.filterDocType = "RP";
-      else if (q.includes("contract")) state.filterDocType = "CT";
-      else if (q.includes("script") || q.includes("spec")) state.filterDocType = "SC";
-
-      if (q.includes("apex")) state.filterProject = "Ap";
-      else if (q.includes("general") || q.includes("training") || q.includes("admin") || q.includes("gn")) state.filterProject = "GN";
-      else if (q.includes("docfile") || q.includes("dms")) state.filterProject = "Dm";
-
-      const matches = state.records.filter(r => {
-        if (state.filterProject && r.project !== state.filterProject) return false;
-        if (state.filterDocType && r.docType !== state.filterDocType) return false;
-        return true;
-      });
-
-      const filtersApplied = [
-        state.filterProject ? "Project=" + state.filterProject : null,
-        state.filterDocType ? "DocType=" + state.filterDocType : null
-      ].filter(Boolean).join(" + ");
-
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-
-      state.retrievalLog.unshift({
-        time: stamp,
-        user: "Strategist",
-        dept: state.terminalDept,
-        mode: modeLabel,
-        query: query,
-        filters: filtersApplied || "Full Text",
-        matchedIds: matches.map(m => m.id)
-      });
-
-      persistState();
-      renderSearchUI(query, modeLabel);
-      showToast("Query logged to Retrieval Analytics");
-    }
-
-    function renderMasterLegendUI() {
-      document.getElementById("terminalDeptSelect").value = state.terminalDept;
-      const list = document.getElementById("masterProjectsList");
-      list.innerHTML = state.projects.map(p => `
-        <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 ${p.active ? "bg-white" : "bg-slate-50 opacity-75"}">
-          <div>
-            <span class="mono text-xs font-extrabold text-slate-900">${p.code}</span>
-            <span class="text-xs font-semibold text-slate-700 ml-1.5">${p.name}</span>
-            <span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold ${p.active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">${p.active ? "Active Pigeonhole" : "Archived History"}</span>
-          </div>
-          <button type="button" data-toggle-proj="${p.code}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-700">
-            ${p.active ? "Archive" : "Restore"}
-          </button>
+        <div class="btn-row">
+          <button id="mQrBtn" class="btn-secondary" type="button">QR Sticker</button>
+          <button id="mStarBtn" class="btn-secondary" type="button">${rec.starred ? "Unpin" : "Pin to Home"}</button>
+          <button id="mCopyBtn" class="btn-secondary" type="button">Copy ID</button>
         </div>
-      `).join("");
-
-      list.querySelectorAll("[data-toggle-proj]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const code = btn.getAttribute("data-toggle-proj");
-          const target = state.projects.find(p => p.code === code);
-          if (!target) return;
-          const activeCount = state.projects.filter(p => p.active).length;
-          if (target.active && activeCount <= 1) {
-            showToast("Keep at least one active project");
-            return;
-          }
-          target.active = !target.active;
-          persistState();
-          renderAllUI();
-          showToast(target.active ? `${code} restored to active list` : `${code} moved to client history`);
-        });
-      });
-    }
-
-    // =========================================================================
-    // MODE 2: UPDATED v3DS 4-COLOUR INTERACTIVE WALKTHROUGH
-    // =========================================================================
-    const TONE_META = {
-      action: { label: "Action", badgeClass: "bg-blue-200 text-blue-950", listBadgeClass: "bg-blue-100 text-blue-800", listActiveBorder: "border-blue-600", listActiveBg: "bg-blue-50" },
-      verify: { label: "Verify", badgeClass: "bg-amber-200 text-amber-950", listBadgeClass: "bg-amber-100 text-amber-800", listActiveBorder: "border-amber-600", listActiveBg: "bg-amber-50" },
-      locked: { label: "Locked", badgeClass: "bg-emerald-200 text-emerald-950", listBadgeClass: "bg-emerald-100 text-emerald-800", listActiveBorder: "border-emerald-600", listActiveBg: "bg-emerald-50" },
-      help: { label: "Info", badgeClass: "bg-slate-200 text-slate-900", listBadgeClass: "bg-slate-200 text-slate-800", listActiveBorder: "border-slate-600", listActiveBg: "bg-slate-100" }
-    };
-
-    const SCREENS = [
-      {
-        id: 0,
-        title: "Step 1: Home & Priority Cards (v3DS)",
-        intro: "Check urgent tasks fast. Scan a QR badge or tap the Mic with one thumb.",
-        fields: {
-          s1_sync: { tone: "locked", title: "Docfile DMS & Synced Pill", explain: "Shows app title and live offline/sync state. Device holds your encrypted search list." },
-          s1_header: { tone: "help", title: "Priority Actions (4/4 Header)", explain: "Pins your top 1 to 4 urgent Drive-starred cards cleanly on the Home screen." },
-          s1_overflow: { tone: "verify", title: "Overflow Alert (+3 Waiting)", explain: "Flags extra urgent tasks beyond 4 so nothing gets buried." },
-          s1_cards: { tone: "action", title: "14-Char Cards & Global IDs", explain: "Displays the v3DS filename (e.g., DmCoPRv01_01B6), Drive Star, and status pill." },
-          s1_qr: { tone: "action", title: "Scan QR Button (Beside Mic)", explain: "Scans either a Permanent Document QR Badge (80% known lookups) or a Prompt QR desk card." },
-          s1_mic: { tone: "action", title: "Floating Voice Mic Button", explain: "Starts Zero-Friction Voice Intake or Freeform search immediately with one thumb." }
-        },
-        render: () => `
-          <div class="space-y-2.5">
-            <div data-field="s1_sync" class="hotspot px-3 py-2 flex items-center justify-between bg-white">
-              <span class="text-xs font-bold text-slate-900">Docfile DMS v3DS</span>
-              <span class="px-2 py-0.5 text-[10px] font-bold rounded-full border border-emerald-600 text-emerald-700 bg-emerald-50">Synced</span>
-            </div>
-            <div data-field="s1_header" class="hotspot px-3 py-2 flex items-center justify-between bg-white">
-              <span class="text-sm font-bold text-slate-900">Priority Actions</span>
-              <span class="text-xs font-semibold text-slate-600">4 / 4</span>
-            </div>
-            <div data-field="s1_overflow" class="hotspot px-3 py-2 bg-amber-50 border-amber-300 flex items-center justify-between">
-              <span class="text-xs font-semibold text-amber-900">+3 more waiting — View all</span>
-              <span class="text-xs text-amber-800">&rarr;</span>
-            </div>
-            <div data-field="s1_cards" class="hotspot p-3 bg-white space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="mono text-xs font-bold text-slate-900">DmCoPRv01_01B6</span>
-                <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-100 text-blue-800">WIP</span>
-              </div>
-              <p class="text-[11px] text-slate-600 leading-snug">v3DS PRD locked — Zero-Friction Entry &amp; Labelled QR Badges.</p>
-              <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
-                <span class="mono">ApCoQTv01_01B7</span>
-                <span>REV</span>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4 pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
-            <div data-field="s1_qr" class="hotspot flex-1 py-2 text-center bg-slate-50 text-xs font-bold text-slate-900">Scan QR</div>
-            <div data-field="s1_mic" class="hotspot flex-1 py-2 text-center bg-slate-900 text-white border-slate-900 text-xs font-bold">Voice Mic</div>
-          </div>
-        `
-      },
-      {
-        id: 1,
-        title: "Step 2: Zero-Friction Entry (v3DS)",
-        intro: "Auto-fills Dept, Version, and 4-char Global ID. Pick 1 DocType tile and speak.",
-        fields: {
-          s2_preview: { tone: "locked", title: "12/14-Char Sticky Filename", explain: "Builds PwCoSCv01_01B9 automatically. 4-char ID excludes O, I, and L (1.1M+ IDs)." },
-          s2_project: { tone: "action", title: "Pigeonhole Project + GN Option", explain: "Defaults to active project; finished projects drop to history. Use GN for general admin/training." },
-          s2_lang: { tone: "verify", title: "Optional 2-Char Language Toggle", explain: "Off by default for 90% of companies. Turn on only for cross-border or language courses." },
-          s2_tiles: { tone: "action", title: "6-Tile DocType Grid (1-Tap)", explain: "Max 6 Dept-filtered DocTypes with unique first letters (1 keystroke on desktop, 6 tiles on mobile)." },
-          s2_meta: { tone: "verify", title: "512-Char Metadata Box", explain: "Captures personal nicknames plus voice search cues and mirrors directly to Google Drive." },
-          s2_create: { tone: "locked", title: "Create & Generate QR Badge", explain: "Files the record and builds one permanent Labelled QR Badge (300–600 char offline payload)." }
-        },
-        render: () => `
-          <div class="space-y-2">
-            <div data-field="s2_preview" class="hotspot px-3 py-2 bg-slate-900 text-white border-slate-900 flex items-center justify-between">
-              <span class="mono text-xs font-bold">DmCoSCv01_01B9</span>
-              <span class="text-[10px] text-emerald-300">Auto ID</span>
-            </div>
-            <div data-field="s2_project" class="hotspot px-3 py-2 bg-white flex items-center justify-between text-xs">
-              <span>Project: Dm (Active) / GN</span>
-              <span class="text-slate-400">v</span>
-            </div>
-            <div data-field="s2_lang" class="hotspot px-3 py-1.5 bg-slate-50 flex items-center justify-between text-xs">
-              <span>Language Slot (Optional)</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">OFF</span>
-            </div>
-            <div data-field="s2_tiles" class="hotspot p-2 bg-white grid grid-cols-3 gap-1.5 text-center text-[10px] font-bold">
-              <div class="p-1.5 rounded bg-blue-600 text-white">SC • S</div>
-              <div class="p-1.5 rounded bg-slate-100 text-slate-700">PR • P</div>
-              <div class="p-1.5 rounded bg-slate-100 text-slate-700">MG • M</div>
-              <div class="p-1.5 rounded bg-slate-100 text-slate-700">QT • Q</div>
-              <div class="p-1.5 rounded bg-slate-100 text-slate-700">RP • R</div>
-              <div class="p-1.5 rounded bg-slate-100 text-slate-700">CT • C</div>
-            </div>
-            <div data-field="s2_meta" class="hotspot p-2.5 bg-white min-h-[68px]">
-              <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
-                <span>512-Char Metadata Box</span>
-                <span>0 / 512</span>
-              </div>
-              <p class="text-[11px] text-slate-400 italic">Personal nicknames + voice cues...</p>
-            </div>
-            <div data-field="s2_create" class="hotspot px-3 py-2.5 bg-blue-600 text-white border-blue-600 text-center text-xs font-bold">
-              Create &amp; Print QR Badge
-            </div>
-          </div>
-          <div></div>
-        `
-      },
-      {
-        id: 2,
-        title: "Step 3: Live Legend & Retrieval (v3DS)",
-        intro: "Tap Legend pills to pre-filter, or speak plain English for Reverse AI Inference.",
-        fields: {
-          s3_legend: { tone: "action", title: "Live Department Legend Pills", explain: "Forward Pre-Filter: tap Project or DocType pills to narrow thousands of files before speaking." },
-          s3_bar: { tone: "action", title: "Reverse Prompting Gateway", explain: "Translates plain-English questions into exact filters, highlights inferred pills, and logs analytics." },
-          s3_pqr: { tone: "verify", title: "Prompt QR Desk Shortcuts", explain: "Repeatable saved management queries scanned in one tap from a desk card." },
-          s3_answer: { tone: "locked", title: "Instant Count & SUM Results", explain: "Shows live counts above matching records, prioritising Management Summaries first." }
-        },
-        render: () => `
-          <div class="space-y-2.5">
-            <div data-field="s3_legend" class="hotspot p-2.5 bg-white space-y-1.5">
-              <div class="text-[10px] font-bold text-slate-500 uppercase">Live Dept Legend</div>
-              <div class="flex flex-wrap gap-1">
-                <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold">Dm</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">Ap</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">QT</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">MG</span>
-              </div>
-            </div>
-            <div data-field="s3_bar" class="hotspot px-3 py-2.5 bg-white flex items-center justify-between text-xs">
-              <span class="text-slate-700">"How many active quotes?"</span>
-              <span class="font-bold text-blue-600">Ask</span>
-            </div>
-            <div data-field="s3_pqr" class="hotspot px-3 py-2 bg-amber-50 border-amber-300 text-[11px] font-bold text-amber-900">
-              Prompt QR: Active Quotes • All MGMT SUMs
-            </div>
-            <div data-field="s3_answer" class="hotspot p-3 bg-slate-900 text-white border-slate-900 text-center">
-              <p class="text-sm font-extrabold">12 Active Quotes</p>
-              <p class="text-[10px] text-slate-300 mt-0.5">Logged to Freeform Retrieval Analytics</p>
-            </div>
-          </div>
-          <div></div>
-        `
-      },
-      {
-        id: 3,
-        title: "Step 4: Transfers, Audit & Vault (v3DS)",
-        intro: "Document Controller oversight: transfer departments with zero ID collisions.",
-        fields: {
-          s4_kpi: { tone: "verify", title: "System KPI Row", explain: "Live counts for overdue tasks, pending reviews, and active global records." },
-          s4_dept: { tone: "action", title: "Target Dept & Reason", explain: "Selects receiving department and enforces a mandatory transfer reason." },
-          s4_preview: { tone: "locked", title: "Locked Global ID Preview", explain: "Prefix updates (Co to Mk) while permanent _01B6 ID and QR Badge stay unchanged." },
-          s4_audit: { tone: "locked", title: "Immutable Audit & Retrieval Log", explain: "Records every transfer and Freeform query: who, when, filters, and matched IDs." },
-          s4_vault: { tone: "help", title: "Phase 2 Encrypted Vault", explain: "Role-based AES-GCM vault for HR, legal, and payroll with Department Head permissions." }
-        },
-        render: () => `
-          <div class="space-y-2">
-            <div class="text-center text-xs font-bold text-slate-900 pb-1 border-b border-slate-200">Controller Admin</div>
-            <div data-field="s4_kpi" class="hotspot p-2 bg-white grid grid-cols-3 gap-1.5 text-center">
-              <div class="p-1.5 rounded bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Overdue</div><div class="text-xs font-bold text-red-600">3</div></div>
-              <div class="p-1.5 rounded bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Review</div><div class="text-xs font-bold text-amber-600">5</div></div>
-              <div class="p-1.5 rounded bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">Active</div><div class="text-xs font-bold text-slate-900">42</div></div>
-            </div>
-            <div data-field="s4_dept" class="hotspot px-3 py-2 bg-white text-xs text-slate-700">New Dept: Marketing (Mk) • Reason Required</div>
-            <div data-field="s4_preview" class="hotspot px-3 py-2 bg-emerald-50 text-xs font-bold text-emerald-900 mono">DmMkPRv01_01B6 (ID Locked)</div>
-            <div data-field="s4_audit" class="hotspot p-2.5 bg-white">
-              <div class="text-[11px] font-bold text-slate-800">Immutable Audit Log</div>
-              <p class="mono text-[10px] text-slate-500">11-22 • S • Co->Mk • Handover</p>
-            </div>
-            <div data-field="s4_vault" class="hotspot px-3 py-2 bg-slate-100 flex items-center justify-between text-xs font-bold text-slate-800">
-              <span>Phase 2 Role-Based Vault</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200">AES-GCM</span>
-            </div>
-          </div>
-          <div></div>
-        `
-      }
-    ];
-
-    let currentScreenIdx = 0;
-    let activeFieldId = null;
-
-    function clearToneClasses(el) {
-      el.classList.remove(
-        "active-action", "active-verify", "active-locked", "active-help",
-        "border-blue-600", "bg-blue-50",
-        "border-amber-600", "bg-amber-50",
-        "border-emerald-600", "bg-emerald-50",
-        "border-slate-600", "bg-slate-100"
-      );
-    }
-
-    function hidePopover() {
-      activeFieldId = null;
-      document.getElementById("fieldPopover").classList.add("hidden-pop");
-      document.getElementById("phoneScreenContent").querySelectorAll(".hotspot").forEach(clearToneClasses);
-      document.getElementById("chronoList").querySelectorAll("button").forEach(btn => {
-        clearToneClasses(btn);
-        btn.classList.add("border-slate-200", "bg-slate-50");
-      });
-    }
-
-    function showPopoverFor(el, fid) {
-      const screen = SCREENS[currentScreenIdx];
-      const info = screen.fields[fid];
-      if (!info) return;
-
-      const tone = info.tone || "help";
-      const meta = TONE_META[tone];
-      activeFieldId = fid;
-
-      document.getElementById("phoneScreenContent").querySelectorAll(".hotspot").forEach(item => {
-        clearToneClasses(item);
-        if (item.getAttribute("data-field") === fid) item.classList.add("active-" + tone);
-      });
-
-      document.getElementById("chronoList").querySelectorAll("button").forEach(btn => {
-        clearToneClasses(btn);
-        if (btn.getAttribute("data-field") === fid) {
-          btn.classList.remove("border-slate-200", "bg-slate-50");
-          btn.classList.add(meta.listActiveBorder, meta.listActiveBg);
-        } else {
-          btn.classList.add("border-slate-200", "bg-slate-50");
-        }
-      });
-
-      const pop = document.getElementById("fieldPopover");
-      pop.classList.remove("tone-action", "tone-verify", "tone-locked", "tone-help");
-      pop.classList.add("tone-" + tone);
-      document.getElementById("popoverBadge").className = "px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider " + meta.badgeClass;
-      document.getElementById("popoverBadge").textContent = meta.label;
-      document.getElementById("popoverTitle").textContent = info.title;
-      document.getElementById("popoverBody").textContent = info.explain;
-      pop.classList.remove("hidden-pop");
-
-      const innerRect = document.querySelector(".phone-inner").getBoundingClientRect();
-      const elRect = el.getBoundingClientRect();
-      const popHeight = pop.offsetHeight || 90;
-      const spaceBelow = innerRect.bottom - elRect.bottom;
-      const topPos = spaceBelow >= popHeight + 16
-        ? (elRect.bottom - innerRect.top) + 8
-        : Math.max(12, (elRect.top - innerRect.top) - popHeight - 8);
-      pop.style.top = topPos + "px";
-    }
-
-    function renderWalkthroughScreen() {
-      const screen = SCREENS[currentScreenIdx];
-      document.getElementById("screenIntro").innerHTML = `
-        <h2 class="text-sm font-bold text-slate-900">${screen.title}</h2>
-        <p class="text-xs text-slate-600 mt-0.5">${screen.intro}</p>
       `;
-      const phoneContentEl = document.getElementById("phoneScreenContent");
-      phoneContentEl.innerHTML = screen.render();
 
-      const chronoEl = document.getElementById("chronoList");
-      chronoEl.innerHTML = Object.entries(screen.fields).map(([fid, info], idx) => {
-        const meta = TONE_META[info.tone || "help"];
-        return `
-          <button type="button" data-field="${fid}" class="w-full text-left p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-slate-400 transition">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${meta.listBadgeClass}">${meta.label}</span>
-                <span class="text-xs font-bold text-slate-900">${idx + 1}. ${info.title}</span>
-              </div>
-              <span class="text-[11px] font-bold text-blue-600 shrink-0">Locate &uarr;</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1">${info.explain}</p>
-          </button>
-        `;
-      }).join("");
-
-      chronoEl.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          const fid = btn.getAttribute("data-field");
-          const targetEl = phoneContentEl.querySelector('[data-field="' + fid + '"]');
-          if (!targetEl) return;
-          document.getElementById("phoneTopAnchor").scrollIntoView({ behavior: "smooth", block: "center" });
-          setTimeout(() => showPopoverFor(targetEl, fid), 180);
-        });
-      });
-
-      hidePopover();
-
-      phoneContentEl.querySelectorAll(".hotspot").forEach(el => {
-        const fid = el.getAttribute("data-field");
-        const info = screen.fields[fid];
-        if (info && info.tone) el.setAttribute("data-tone", info.tone);
-        el.addEventListener("click", e => {
-          e.stopPropagation();
-          if (activeFieldId === fid) hidePopover();
-          else showPopoverFor(el, fid);
-        });
-      });
-
-      document.querySelectorAll(".screen-tab").forEach((tab, idx) => {
-        tab.className = idx === currentScreenIdx
-          ? "screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-slate-900 text-white border-slate-900"
-          : "screen-tab px-2 py-2 rounded-xl text-center border text-[11px] font-bold transition bg-white text-slate-700 border-slate-200 hover:bg-slate-100";
-      });
-    }
-
-    // =========================================================================
-    // EVENT WIRING
-    // =========================================================================
-    function switchMode(mode) {
-      state.mode = mode;
-      const appBtn = document.getElementById("modeAppBtn");
-      const walkBtn = document.getElementById("modeWalkBtn");
-      const appView = document.getElementById("liveAppView");
-      const walkView = document.getElementById("walkthroughView");
-
-      if (mode === "app") {
-        appView.classList.remove("hidden");
-        walkView.classList.add("hidden");
-        appBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-sm";
-        walkBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900";
-        appBtn.setAttribute("aria-selected", "true");
-        walkBtn.setAttribute("aria-selected", "false");
-      } else {
-        appView.classList.add("hidden");
-        walkView.classList.remove("hidden");
-        walkBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-sm";
-        appBtn.className = "py-2 px-3 rounded-xl text-xs font-bold transition text-slate-700 hover:text-slate-900";
-        walkBtn.setAttribute("aria-selected", "true");
-        appBtn.setAttribute("aria-selected", "false");
-        renderWalkthroughScreen();
-      }
-    }
-
-    function switchAppTab(tabName) {
-      state.appTab = tabName;
-      ["home", "entry", "search", "legend"].forEach(t => {
-        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tabName);
-      });
-      document.querySelectorAll(".app-tab").forEach(btn => {
-        const active = btn.getAttribute("data-app-tab") === tabName;
-        btn.className = active
-          ? "app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-blue-600 text-white border-blue-600 transition"
-          : "app-tab py-2 px-1.5 rounded-xl text-xs font-bold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition";
-      });
-      if (tabName === "home") renderHomeUI();
-      if (tabName === "entry") renderEntryUI();
-      if (tabName === "search") renderSearchUI(document.getElementById("searchInput").value.trim(), "Forward Pre-Filter");
-      if (tabName === "legend") renderMasterLegendUI();
-    }
-
-    document.getElementById("modeAppBtn").addEventListener("click", () => switchMode("app"));
-    document.getElementById("modeWalkBtn").addEventListener("click", () => switchMode("walkthrough"));
-
-    document.querySelectorAll(".app-tab").forEach(btn => {
-      btn.addEventListener("click", () => switchAppTab(btn.getAttribute("data-app-tab")));
-    });
-
-    // Home view controls
-    document.getElementById("toggleOverflowBtn").addEventListener("click", () => {
-      state.showAllOverflow = !state.showAllOverflow;
-      renderHomeUI();
-    });
-    document.getElementById("homeQuickEntryBtn").addEventListener("click", () => switchAppTab("entry"));
-    document.getElementById("homeQuickSearchBtn").addEventListener("click", () => switchAppTab("search"));
-    document.getElementById("homeExportBtn").addEventListener("click", exportDmsIndex);
-    document.getElementById("homeImportBtn").addEventListener("click", () => document.getElementById("importIndexInput").click());
-
-    // Entry controls
-    document.getElementById("projectSelect").addEventListener("change", e => {
-      state.selectedProject = e.target.value;
-      persistState();
-      renderEntryUI();
-    });
-
-    document.getElementById("langToggleBtn").addEventListener("click", () => {
-      state.langEnabled = !state.langEnabled;
-      persistState();
-      renderEntryUI();
-    });
-
-    document.getElementById("langSelect").addEventListener("change", e => {
-      state.selectedLang = e.target.value;
-      persistState();
-      renderEntryUI();
-    });
-
-    document.getElementById("metaBox").addEventListener("input", e => {
-      document.getElementById("metaCounter").textContent = `${e.target.value.length} / 512`;
-    });
-
-    document.getElementById("copyFilenameBtn").addEventListener("click", () => {
-      copyText(buildFilename(), "Filename copied");
-    });
-
-    document.getElementById("simVoiceStartBtn").addEventListener("click", () => {
-      state.selectedProject = "Ap";
-      state.selectedDocType = "QT";
-      const sample = "Voice note: Updated Q1 renewal quote for Apex Commercial — Sarah's copy, includes 30 seats and offline QR badges.";
-      const box = document.getElementById("metaBox");
-      box.value = sample;
-      document.getElementById("metaCounter").textContent = `${sample.length} / 512`;
-      renderEntryUI();
-      showToast("Voice auto-filled DocType + Metadata");
-    });
-
-    document.getElementById("simDropFileBtn").addEventListener("click", () => {
-      state.selectedProject = "GN";
-      state.selectedDocType = "RP";
-      const sample = "Dropped file: Staff onboarding checklist & GDPR quick-reference guide (non-project general admin).";
-      const box = document.getElementById("metaBox");
-      box.value = sample;
-      document.getElementById("metaCounter").textContent = `${sample.length} / 512`;
-      renderEntryUI();
-      showToast("File scanned — suggested GN + RP");
-    });
-
-    document.getElementById("createDocBtn").addEventListener("click", () => {
-      const box = document.getElementById("metaBox");
-      const summary = box.value.trim() || "Quick-filed document via Zero-Friction Entry (no extra note added).";
-      const uid = getPreviewId();
-      const fname = buildFilename();
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-
-      const newRec = {
-        id: uid,
-        filename: fname,
-        project: state.selectedProject,
-        lang: state.langEnabled ? state.selectedLang : "",
-        dept: state.terminalDept,
-        docType: state.selectedDocType,
-        version: "v01",
-        summary,
-        created: stamp,
-        starred: false
+      document.getElementById("mQrBtn").onclick = () => {
+        const box = document.getElementById("mQrBox");
+        box.classList.toggle("hidden");
+        document.getElementById("mQrBtn").textContent = box.classList.contains("hidden") ? "QR Sticker" : "Hide QR";
       };
 
-      state.records.unshift(newRec);
-      idCounter += 1;
-      box.value = "";
-      document.getElementById("metaCounter").textContent = "0 / 512";
-      persistState();
-      renderAllUI();
-      openQrModal(newRec);
-      showToast(`Filed ${fname}`);
-    });
+      document.getElementById("mSaveQrBtn").onclick = () => {
+        const svg = document.querySelector("#mQrSvgWrap svg");
+        if (!svg) return;
+        const xml = new XMLSerializer().serializeToString(svg);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 240; canvas.height = 280;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 30, 20, 180, 180);
+          ctx.fillStyle = "#1F1412";
+          ctx.font = "bold 16px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(rec.filename, 120, 232);
+          ctx.font = "12px sans-serif";
+          ctx.fillText("Docfile DMS · ID _" + rec.id, 120, 256);
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = rec.filename + "_qr.png";
+          a.click();
+          showToast("Saved QR image");
+        };
+        img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(xml)));
+      };
 
-    // 1-Keystroke DocType shortcut on desktop (when not typing in an input/textarea)
-    document.addEventListener("keydown", e => {
-      if (state.mode !== "app" || state.appTab !== "entry") return;
-      const tag = document.activeElement ? document.activeElement.tagName : "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      const match = state.docTypes.find(dt => dt.key === e.key.toUpperCase());
-      if (match) {
-        state.selectedDocType = match.code;
-        persistState();
-        renderEntryUI();
-        showToast(`DocType: ${match.code} (${match.label})`);
-      }
-    });
+      document.getElementById("mOpenDocBtn").onclick = () => {
+        if (rec.driveUrl) {
+          window.open(rec.driveUrl, "_blank", "noopener");
+        } else {
+          showToast("Save or link this file in Drive to open it");
+        }
+      };
 
-    // Search & SUM-First Toggle & Reverse Prompting
-    document.getElementById("sumToggleBtn").addEventListener("click", () => {
-      state.sumFirst = !state.sumFirst;
-      persistState();
-      renderSearchUI(document.getElementById("searchInput").value.trim(), "Forward Pre-Filter");
-      showToast(state.sumFirst ? "SUM-First enabled" : "Full metadata view enabled");
-    });
+      document.getElementById("mVersionBtn").onclick = () => {
+        const num = parseInt(rec.ver.replace("v", ""), 10) || 1;
+        const nextVer = "v" + String(num + 1).padStart(2, "0");
+        const oldName = rec.filename;
+        rec.ver = nextVer;
+        rec.filename = buildFilename(rec.project, rec.lang, rec.dept, rec.docType, rec.ver, rec.id);
+        rec.date = new Date().toISOString().slice(0, 10);
+        state.auditLog.unshift({
+          date: rec.date, from: oldName, to: rec.filename, reason: "Updated version (old file marked DELETED)"
+        });
+        saveLocal();
+        openDetailModal(rec);
+        render();
+        showToast("Updated to " + rec.ver);
+      };
 
-    document.getElementById("runQueryBtn").addEventListener("click", () => {
-      const q = document.getElementById("searchInput").value.trim();
-      if (!q) {
-        renderSearchUI("", "Forward Pre-Filter");
-        return;
-      }
-      runReverseInference(q, "Reverse AI Inference");
-    });
+      document.getElementById("mTransferBtn").onclick = () => openTransferModal(rec);
 
-    document.getElementById("searchInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("runQueryBtn").click();
-      }
-    });
-
-    document.querySelectorAll(".prompt-qr-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const q = btn.getAttribute("data-prompt-qr");
-        document.getElementById("searchInput").value = q;
-        runReverseInference(q, "Prompt QR");
-      });
-    });
-
-    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
-      state.filterProject = null;
-      state.filterDocType = null;
-      document.getElementById("searchInput").value = "";
-      renderSearchUI("", "Forward Pre-Filter");
-    });
-
-    // Master Legend & Backup Controls
-    document.getElementById("terminalDeptSelect").addEventListener("change", e => {
-      state.terminalDept = e.target.value;
-      persistState();
-      renderEntryUI();
-      showToast(`Auto-Department set to ${state.terminalDept}`);
-    });
-
-    document.getElementById("addProjectBtn").addEventListener("click", () => {
-      const codeInput = document.getElementById("newProjCode");
-      const nameInput = document.getElementById("newProjName");
-      const rawCode = codeInput.value.trim();
-      const name = nameInput.value.trim();
-      if (rawCode.length !== 2 || !name) {
-        showToast("Enter a 2-letter code and project name");
-        return;
-      }
-      const code = rawCode.charAt(0).toUpperCase() + rawCode.charAt(1).toLowerCase();
-      if (state.projects.some(p => p.code.toLowerCase() === code.toLowerCase())) {
-        showToast("Code already exists");
-        return;
-      }
-      state.projects.unshift({ code, name, active: true });
-      state.selectedProject = code;
-      codeInput.value = "";
-      nameInput.value = "";
-      persistState();
-      renderAllUI();
-      showToast(`Added ${code} — ${name}`);
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", exportDmsIndex);
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      document.getElementById("importIndexInput").click();
-    });
-    document.getElementById("importIndexInput").addEventListener("change", e => {
-      const file = e.target.files && e.target.files[0];
-      handleImportFile(file);
-      e.target.value = "";
-    });
-
-    // Modal & Walkthrough Controls
-    document.getElementById("closeQrModalBtn").addEventListener("click", () => {
-      document.getElementById("qrModal").classList.add("hidden");
-    });
-
-    document.getElementById("qrModal").addEventListener("click", e => {
-      if (e.target.id === "qrModal") document.getElementById("qrModal").classList.add("hidden");
-    });
-
-    document.getElementById("closePopoverBtn").addEventListener("click", e => {
-      e.stopPropagation();
-      hidePopover();
-    });
-
-    document.querySelectorAll(".screen-tab").forEach(tab => {
-      tab.addEventListener("click", e => {
-        e.stopPropagation();
-        currentScreenIdx = Number(tab.getAttribute("data-screen"));
-        renderWalkthroughScreen();
-      });
-    });
-
-    document.addEventListener("click", () => {
-      if (state.mode === "walkthrough") hidePopover();
-    });
-
-    // Google Drive OAuth Sync Controls
-    document.getElementById("driveClientIdInput").addEventListener("change", e => {
-      saveClientId(e.target.value);
-      showToast(e.target.value.trim() ? "Google Client ID saved locally" : "Google Client ID cleared");
-    });
-    document.getElementById("driveClientIdInput").addEventListener("blur", e => {
-      if (e.target.value.trim() !== state.googleClientId) {
-        saveClientId(e.target.value);
-      }
-    });
-    document.getElementById("driveSignInBtn").addEventListener("click", signInWithGoogle);
-    document.getElementById("driveSignOutBtn").addEventListener("click", signOutFromGoogle);
-    document.getElementById("drivePullBtn").addEventListener("click", pullAndMergeFromDrive);
-    document.getElementById("driveSaveBtn").addEventListener("click", saveToDrive);
-
-    document.getElementById("homeDrivePullBtn").addEventListener("click", pullAndMergeFromDrive);
-    document.getElementById("homeDriveSaveBtn").addEventListener("click", saveToDrive);
-    document.getElementById("homeDriveSetupBtn").addEventListener("click", () => switchAppTab("legend"));
-
-    window.addEventListener("offline", () => {
-      setDriveStatus("Offline Only", "Connection lost. Working offline with IndexedDB.");
-    });
-    window.addEventListener("online", () => {
-      if (!isDriveConnected()) {
-        setDriveStatus("Offline Only", "");
-      }
-    });
-
-    // Initial render + IndexedDB hydrate
-    renderAllUI();
-    initPersistence();
-
-    const themeToggleBtn = document.getElementById("themeToggleBtn");
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener("click", () => {
-        const isDark = document.body.classList.toggle("dark-mode");
-        themeToggleBtn.textContent = isDark ? "☀ Day" : "🌙 Night";
-      });
+      document.getElementById("mStarBtn").onclick = () => {
+        rec.starred = !rec.starred;
+        saveLocal();
+        document.getElementById("modalBg").classList.add("hidden");
+        render();
+      };
+      document.getElementById("mCopyBtn").onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(rec.filename).catch(() => {});
+        showToast("Copied " + rec.filename);
+      };
+      document.getElementById("modalBg").classList.remove("hidden"); document.getElementById("scrollArrows").classList.add("hidden");
     }
+
+    function openTransferModal(rec) {
+      document.getElementById("modalTitle").textContent = "Transfer Department";
+      const opts = Object.keys(MASTER_LEGEND).map(k =>
+        `<option value="${k}" ${k === rec.dept ? "selected" : ""}>${k} — ${MASTER_LEGEND[k].name}</option>`
+      ).join("");
+      document.getElementById("modalBody").innerHTML = `
+        <div class="helper-text">Moving <strong>${rec.filename}</strong> keeps Document Type (<strong>${rec.docType}</strong>) and Global ID (<strong>_${rec.id}</strong>) locked.</div>
+        <div class="field">
+          <label for="trDept">New Department</label>
+          <select id="trDept">${opts}</select>
+        </div>
+        <div class="field">
+          <label for="trReason">Transfer Note</label>
+          <input id="trReason" type="text" placeholder="e.g. Handing over to Marketing" />
+        </div>
+        <button id="execTransferBtn" class="btn-primary" type="button">Confirm Transfer</button>
+        <button id="notifyTransferBtn" class="btn-secondary" type="button">Copy Handoff Notice</button>
+      `;
+
+      document.getElementById("execTransferBtn").onclick = () => {
+        const newDept = document.getElementById("trDept").value;
+        const reason = document.getElementById("trReason").value.trim() || "Department handoff";
+        const oldName = rec.filename;
+        rec.dept = newDept;
+        rec.filename = buildFilename(rec.project, rec.lang, rec.dept, rec.docType, rec.ver, rec.id);
+        state.auditLog.unshift({ date: new Date().toISOString().slice(0, 10), from: oldName, to: rec.filename, reason });
+        state.pendingTransfers.push({ toDept: newDept, filename: rec.filename, reason });
+        saveLocal();
+        openDetailModal(rec);
+        render();
+        showToast("Transferred to " + newDept);
+      };
+
+      document.getElementById("notifyTransferBtn").onclick = () => {
+        const newDept = document.getElementById("trDept").value;
+        const reason = document.getElementById("trReason").value.trim() || "Department handoff";
+        const msg = `Docfile DMS Transfer: ${rec.filename} moved to ${newDept} (${MASTER_LEGEND[newDept].name}). Note: ${reason}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+        showToast("Handoff notice copied");
+      };
+    }
+
+    function createCardEl(rec) {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `
+        <div class="card-top">
+          <span class="card-title">${projectName(rec.project)} · ${TYPE_LABELS[rec.docType] || rec.docType}</span>
+          <span class="code-tag mono">${rec.filename}</span>
+        </div>
+        <div class="card-summary">${rec.summary}</div>
+        <div class="card-foot">
+          <span class="card-meta">Dept: ${rec.dept} · ${rec.ver}</span>
+          <button class="icon-btn details-btn" type="button">Details</button>
+        </div>
+      `;
+      div.querySelector(".details-btn").onclick = () => openDetailModal(rec);
+      return div;
+    }
+
+    function renderHome() {
+      document.getElementById("homeSignInBox").classList.toggle("hidden", !!drive.token);
+
+      const incoming = state.pendingTransfers.filter(t => t.toDept === state.dept);
+      const tBanner = document.getElementById("incomingTransferBanner");
+      tBanner.classList.toggle("hidden", incoming.length === 0);
+      if (incoming.length > 0) {
+        document.getElementById("incomingTransferText").textContent =
+          `${incoming.length} incoming transfer(s) for ${state.dept}: ${incoming[incoming.length - 1].filename}`;
+      }
+
+      const starred = state.records.filter(r => r.starred).slice(0, 4);
+      document.getElementById("pinnedCount").textContent = `${starred.length} / 4`;
+      const wrap = document.getElementById("homeCards");
+      wrap.innerHTML = "";
+      if (!starred.length) {
+        wrap.innerHTML = `<div class="card-meta">No pinned documents yet.</div>`;
+      } else {
+        starred.forEach(r => wrap.appendChild(createCardEl(r)));
+      }
+    }
+
+    function renderFile() {
+      const sortedProjects = state.projects.slice().sort((a, b) => a.name.localeCompare(b.name));
+      const fpSel = document.getElementById("fileProjectSelect");
+      fpSel.innerHTML = sortedProjects.map(p =>
+        `<option value="${p.code}" ${p.code === state.project ? "selected" : ""}>${p.name} (${p.code})</option>`
+      ).join("");
+
+      document.getElementById("fileDeptSelect").value = state.dept;
+      document.getElementById("fileDeptName").textContent = MASTER_LEGEND[state.dept].name;
+
+      const allowedTypes = MASTER_LEGEND[state.dept].types.slice().sort((a, b) =>
+        (TYPE_LABELS[a] || a).localeCompare(TYPE_LABELS[b] || b)
+      );
+      if (!allowedTypes.includes(state.docType)) {
+        state.docType = allowedTypes[0];
+      }
+      const ftSel = document.getElementById("fileTypeSelect");
+      ftSel.innerHTML = allowedTypes.map(t =>
+        `<option value="${t}" ${t === state.docType ? "selected" : ""}>${TYPE_LABELS[t] || t} (${t})</option>`
+      ).join("");
+
+      const lWrap = document.getElementById("langPills");
+      lWrap.innerHTML = "";
+      LANGS.forEach(l => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pill" + (state.lang === l.code ? " active" : "");
+        b.textContent = l.label;
+        b.onclick = () => { state.lang = l.code; renderFile(); };
+        lWrap.appendChild(b);
+      });
+
+      document.getElementById("previewName").textContent =
+        buildFilename(state.project, state.lang, state.dept, state.docType, "v01", nextGlobalId());
+    }
+
+    function renderFind() {
+      const sortedProjects = state.projects.slice().sort((a, b) => a.name.localeCompare(b.name));
+      const pf = document.getElementById("projectFilterSelect");
+      pf.innerHTML = `<option value="">All Projects</option>` +
+        sortedProjects.map(p =>
+          `<option value="${p.code}" ${state.filterProject === p.code ? "selected" : ""}>${p.name} (${p.code})</option>`
+        ).join("");
+
+      document.getElementById("deptFilterSelect").value = state.filterDept;
+
+      const sortedTypes = Object.keys(TYPE_LABELS).sort((a, b) =>
+        TYPE_LABELS[a].localeCompare(TYPE_LABELS[b])
+      );
+      const tf = document.getElementById("typeFilterSelect");
+      tf.innerHTML = `<option value="">All Document Types</option>` +
+        sortedTypes.map(t =>
+          `<option value="${t}" ${state.filterType === t ? "selected" : ""}>${TYPE_LABELS[t]} (${t})</option>`
+        ).join("");
+
+      const q = state.query.trim().toLowerCase();
+      let list = state.records.filter(r => {
+        if (state.filterDept && r.dept !== state.filterDept) return false;
+        if (state.filterProject && r.project !== state.filterProject) return false;
+        if (state.filterType && r.docType !== state.filterType) return false;
+        if (q) {
+          if (q.includes("quote")) return r.docType === "QTE";
+          if (q.includes("summar") || q.includes("sum")) return r.docType === "SUM";
+          const hay = `${r.filename} ${r.id} ${r.summary} ${r.dept} ${projectName(r.project)} ${TYPE_LABELS[r.docType] || ""}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      // Point 10: Alphabetical document list
+      list = list.slice().sort((a, b) => a.filename.localeCompare(b.filename));
+
+      const ans = document.getElementById("answerCard");
+      if (q) {
+        ans.classList.remove("hidden");
+        ans.innerHTML = `Found <strong>${list.length}</strong> matching document${list.length === 1 ? "" : "s"}.`;
+      } else {
+        ans.classList.add("hidden");
+      }
+
+      // Point 4: Show 3 documents at first on Retrieve to keep iPhone page short
+      const cap = 3;
+      const visible = state.showAllFind ? list : list.slice(0, cap);
+      const moreBtn = document.getElementById("showMoreBtn");
+      moreBtn.classList.toggle("hidden", list.length <= cap);
+      if (list.length > cap) {
+        moreBtn.textContent = state.showAllFind ? "Show Fewer (Top 3)" : `Show All (${list.length} Documents)`;
+      }
+
+      document.getElementById("resultsCount").textContent = `${list.length} document${list.length === 1 ? "" : "s"}`;
+      const wrap = document.getElementById("findCards");
+      wrap.innerHTML = "";
+      if (!visible.length) {
+        wrap.innerHTML = `<div class="card-meta">No matching documents found.</div>`;
+      } else {
+        visible.forEach(r => wrap.appendChild(createCardEl(r)));
+      }
+    }
+
+    function renderSettings() {
+      document.getElementById("deptSelect").value = state.dept;
+      document.getElementById("clientIdInput").value = state.clientId;
+      document.getElementById("driveSyncInfo").textContent =
+        drive.token
+          ? `Drive Sync: Connected${state.lastSynced ? " (" + state.lastSynced + ")" : ""}`
+          : "Drive Sync: Not Connected (Sign in from Home)";
+      document.getElementById("exportBtn").disabled = !state.adminUnlocked;
+      document.getElementById("importBtn").disabled = !state.adminUnlocked;
+      document.getElementById("unlockBackupBtn").textContent = state.adminUnlocked ? "Lock Admin" : "Unlock Admin";
+    }
+
+    function render() {
+      applyHeaderUI();
+      if (state.view === "home") renderHome();
+      if (state.view === "file") renderFile();
+      if (state.view === "find") renderFind();
+      if (state.view === "settings") renderSettings();
+      setTimeout(updateScrollArrows, 60);
+    }
+
+    function signInGoogle() {
+      if (location.hostname !== "spindrifter.github.io") {
+        showToast("Open spindrifter.github.io/Docfile-DMS/ in Safari or Chrome to sign in.");
+        return;
+      }
+      const cid = document.getElementById("clientIdInput").value.trim();
+      state.clientId = cid || DEFAULT_CLIENT_ID;
+      saveLocal();
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast("Internet needed for Google Sign-In");
+        return;
+      }
+      drive.tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: state.clientId,
+        scope: DRIVE_SCOPE,
+        callback: (resp) => {
+          if (resp.error) { showToast("Sign-in error"); return; }
+          drive.token = resp.access_token;
+          document.getElementById("syncLabel").textContent = "Connected to Google Drive";
+          showToast("Connected to Google Drive");
+          render();
+        }
+      });
+      drive.tokenClient.requestAccessToken({ prompt: "consent" });
+    }
+
+    async function findDriveIndexId() {
+      const q = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: "Bearer " + drive.token }
+      });
+      if (!res.ok) throw new Error("Search failed");
+      const data = await res.json();
+      return (data.files && data.files[0]) ? data.files[0].id : null;
+    }
+
+    async function saveToDrive() {
+      if (!drive.token) { showToast("Sign in from Home first"); return; }
+      try {
+        const fid = drive.fileId || await findDriveIndexId();
+        const payload = JSON.stringify({ projects: state.projects, records: state.records, auditLog: state.auditLog, idSeq: state.idSeq }, null, 2);
+        let url, method, body, headers = { Authorization: "Bearer " + drive.token };
+        if (fid) {
+          url = `https://www.googleapis.com/upload/drive/v3/files/${fid}?uploadType=media`;
+          method = "PATCH";
+          headers["Content-Type"] = "application/json";
+          body = payload;
+        } else {
+          const boundary = "dms_boundary_7391";
+          url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+          method = "POST";
+          headers["Content-Type"] = "multipart/related; boundary=" + boundary;
+          body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n` +
+                 JSON.stringify({ name: DRIVE_FILENAME, mimeType: "application/json" }) +
+                 `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+        }
+        const res = await fetch(url, { method, headers, body });
+        if (!res.ok) throw new Error("Save failed");
+        const saved = await res.json();
+        drive.fileId = saved.id || fid;
+        state.lastSynced = new Date().toLocaleTimeString();
+        saveLocal();
+        showToast("Saved to Google Drive");
+        renderSettings();
+      } catch (e) { showToast("Drive save failed"); }
+    }
+
+    async function pullFromDrive() {
+      if (!drive.token) { showToast("Sign in from Home first"); return; }
+      try {
+        const fid = drive.fileId || await findDriveIndexId();
+        if (!fid) { showToast("No index file in Drive yet"); return; }
+        drive.fileId = fid;
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
+          headers: { Authorization: "Bearer " + drive.token }
+        });
+        if (!res.ok) throw new Error("Pull failed");
+        const d = await res.json();
+        if (Array.isArray(d.records)) state.records = d.records;
+        if (Array.isArray(d.projects)) state.projects = d.projects;
+        if (Array.isArray(d.auditLog)) state.auditLog = d.auditLog;
+        if (typeof d.idSeq === "number") state.idSeq = Math.max(state.idSeq, d.idSeq);
+        state.lastSynced = new Date().toLocaleTimeString();
+        saveLocal();
+        showToast("Retrieved from Google Drive");
+        render();
+      } catch (e) { showToast("Drive retrieve failed"); }
+    }
+
+    document.getElementById("scanQrBtn").onclick = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Camera not available here. Type the 4-character ID below.");
+        document.getElementById("queryInput").focus();
+        return;
+      }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = document.getElementById("scanVideo");
+        video.srcObject = scanStream;
+        await video.play();
+        video.classList.remove("hidden");
+        document.getElementById("stopScanBtn").classList.remove("hidden");
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          scanTimer = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0) {
+                const raw = codes[0].rawValue || "";
+                const idMatch = raw.match(/_([0-9A-Z]{4})/);
+                const term = idMatch ? idMatch[1] : raw.split("|")[0].trim();
+                stopScanner();
+                state.query = term;
+                document.getElementById("queryInput").value = term;
+                renderFind();
+                showToast("Scanned " + term);
+              }
+            } catch (e) {}
+          }, 400);
+        } else {
+          showToast("Live QR scan needs Chrome/Safari; or type the 4-char ID below.");
+        }
+      } catch (e) {
+        showToast("Camera blocked. Type the 4-character ID below.");
+        document.getElementById("queryInput").focus();
+      }
+    };
+    document.getElementById("stopScanBtn").onclick = stopScanner;
+
+    document.getElementById("goFileBtn").onclick = () => switchView("file");
+    document.getElementById("goFindBtn").onclick = () => switchView("find");
+    document.querySelectorAll(".back-home").forEach(btn => { btn.onclick = () => switchView("home"); });
+    document.getElementById("settingsBtn").onclick = () => switchView(state.view === "settings" ? "home" : "settings");
+    document.getElementById("homeSignInBtn").onclick = signInGoogle;
+
+    document.getElementById("ackTransferBtn").onclick = () => {
+      state.pendingTransfers = state.pendingTransfers.filter(t => t.toDept !== state.dept);
+      saveLocal();
+      renderHome();
+    };
+
+    document.getElementById("guideBtn").onclick = () => {
+      guideOn = !guideOn;
+      try { localStorage.setItem(LS_GUIDE_KEY, guideOn ? "1" : "0"); } catch (e) {}
+      applyHeaderUI();
+    };
+    document.getElementById("themeBtn").onclick = () => {
+      const isDark = document.body.classList.toggle("dark-mode");
+      try { localStorage.setItem(LS_THEME_KEY, isDark ? "dark" : "day"); } catch (e) {}
+      applyHeaderUI();
+    };
+
+    document.getElementById("fileProjectSelect").onchange = (e) => {
+      state.project = e.target.value;
+      saveLocal();
+      renderFile();
+    };
+    document.getElementById("fileDeptSelect").onchange = (e) => {
+      state.dept = e.target.value;
+      saveLocal();
+      renderFile();
+    };
+    document.getElementById("fileTypeSelect").onchange = (e) => {
+      state.docType = e.target.value;
+      renderFile();
+    };
+    document.getElementById("projectFilterSelect").onchange = (e) => {
+      state.filterProject = e.target.value;
+      state.showAllFind = false;
+      renderFind();
+    };
+    document.getElementById("deptFilterSelect").onchange = (e) => {
+      state.filterDept = e.target.value;
+      state.showAllFind = false;
+      renderFind();
+    };
+    document.getElementById("typeFilterSelect").onchange = (e) => {
+      state.filterType = e.target.value;
+      state.showAllFind = false;
+      renderFind();
+    };
+
+    function updateScrollArrows() {
+      const modalOpen = !document.getElementById("modalBg").classList.contains("hidden");
+      const need = !modalOpen && document.documentElement.scrollHeight > window.innerHeight + 40;
+      document.getElementById("scrollArrows").classList.toggle("hidden", !need);
+    }
+    document.getElementById("scrollUpBtn").onclick = () => {
+      window.scrollBy({ top: -280, behavior: "smooth" });
+    };
+    document.getElementById("scrollDownBtn").onclick = () => {
+      window.scrollBy({ top: 280, behavior: "smooth" });
+    };
+    window.addEventListener("resize", updateScrollArrows);
+    document.getElementById("moreOptsBtn").onclick = () => {
+      document.getElementById("moreOptsBox").classList.toggle("hidden");
+    };
+    document.getElementById("advBtn").onclick = () => {
+      document.getElementById("advBox").classList.toggle("hidden");
+    };
+
+    document.getElementById("unlockBackupBtn").onclick = () => {
+      state.adminUnlocked = !state.adminUnlocked;
+      renderSettings();
+      showToast(state.adminUnlocked ? "Admin Backup unlocked" : "Admin Backup locked");
+    };
+
+    document.getElementById("summaryInput").oninput = (e) => {
+      document.getElementById("summaryCount").textContent = String(e.target.value.length);
+    };
+
+    document.getElementById("saveRecordBtn").onclick = () => {
+      const summary = document.getElementById("summaryInput").value.trim();
+      if (!summary) { showToast("Add a short summary first"); return; }
+      state.idSeq++;
+      const id = nextGlobalId();
+      const rec = {
+        id, project: state.project, lang: state.lang, dept: state.dept,
+        docType: state.docType, ver: "v01",
+        filename: buildFilename(state.project, state.lang, state.dept, state.docType, "v01", id),
+        summary, driveUrl: "", starred: true, date: new Date().toISOString().slice(0, 10)
+      };
+      state.records.unshift(rec);
+      document.getElementById("summaryInput").value = "";
+      document.getElementById("summaryCount").textContent = "0";
+      saveLocal();
+      switchView("home");
+      openDetailModal(rec);
+      showToast("Saved " + rec.filename);
+    };
+
+    document.getElementById("askBtn").onclick = () => {
+      state.query = document.getElementById("queryInput").value;
+      state.showAllFind = false;
+      renderFind();
+    };
+    document.getElementById("queryInput").onkeydown = (e) => {
+      if (e.key === "Enter") { state.query = e.target.value; state.showAllFind = false; renderFind(); }
+    };
+    document.getElementById("clearFiltersBtn").onclick = () => {
+      state.filterDept = ""; state.filterProject = ""; state.filterType = ""; state.query = ""; state.showAllFind = false;
+      document.getElementById("queryInput").value = "";
+      renderFind();
+    };
+    document.getElementById("showMoreBtn").onclick = () => {
+      state.showAllFind = !state.showAllFind;
+      renderFind();
+    };
+
+    document.getElementById("deptSelect").onchange = (e) => {
+      state.dept = e.target.value;
+      saveLocal();
+      render();
+    };
+    document.getElementById("addProjBtn").onclick = () => {
+      const code = document.getElementById("newProjCode").value.trim();
+      const name = document.getElementById("newProjName").value.trim();
+      if (code.length !== 2 || !name) { showToast("Enter 2-letter code and name"); return; }
+      state.projects.push({ code, name });
+      document.getElementById("newProjCode").value = "";
+      document.getElementById("newProjName").value = "";
+      saveLocal();
+      showToast("Added " + code);
+      render();
+    };
+    document.getElementById("saveDriveBtn").onclick = saveToDrive;
+    document.getElementById("pullDriveBtn").onclick = pullFromDrive;
+
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify({ projects: state.projects, records: state.records, auditLog: state.auditLog, idSeq: state.idSeq }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dms_index.json";
+      a.click();
+    };
+    document.getElementById("importBtn").onclick = () => document.getElementById("importInput").click();
+    document.getElementById("importInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (Array.isArray(d.records)) state.records = d.records;
+          if (Array.isArray(d.projects)) state.projects = d.projects;
+          saveLocal();
+          showToast("Imported backup");
+          render();
+        } catch (err) { showToast("Invalid JSON file"); }
+      };
+      r.readAsText(file);
+    };
+
+    function closeModal() { document.getElementById("modalBg").classList.add("hidden"); updateScrollArrows(); }
+    document.getElementById("modalCloseBtn").onclick = closeModal;
+    document.getElementById("modalBg").onclick = (e) => {
+      if (e.target.id === "modalBg") closeModal();
+    };
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    loadLocal();
+    render();
   </script>
 </body>
 </html>
