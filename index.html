@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Docfile DMS</title>
+  <title>Docfile DMS — AI Gatekeeper 512 Test</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#C87654" />
@@ -519,7 +519,7 @@
       <div class="field">
         <label for="fileDeptSelect">2. Department (Active at Creation)</label>
         <select id="fileDeptSelect">
-          <option value="Eg">Eg — Engineering</option>
+          <option value="En">En — Engineering</option>
           <option value="Mk">Mk — Marketing &amp; Sales</option>
           <option value="Op">Op — Operations &amp; Content</option>
         </select>
@@ -540,14 +540,18 @@
 
       <div class="field">
         <label for="summaryInput">4. Short Summary (<span id="summaryCount">0</span> / 512 characters)</label>
-        <div class="helper-text">Write 1 or 2 short sentences so search can find this file. Use your keyboard or phone mic.</div>
+        <div class="helper-text">Write 1 or 2 short sentences. If you leave space, the AI Agent Gatekeeper fills it out to 512 characters on Save.</div>
         <textarea id="summaryInput" maxlength="512" placeholder="Describe this document in 1 or 2 short sentences..."></textarea>
+        <div class="btn-row" style="margin-top:6px;">
+          <button id="aiFillBtn" class="btn-secondary" type="button">AI Fill to 512</button>
+        </div>
+        <div id="aiFillStatus" class="helper-text hidden"></div>
       </div>
 
       <div class="field">
         <label>Auto ID Preview (Locked when Saved)</label>
         <div>
-          <span class="code-tag mono" id="previewName">DmEgPRDv01_01BA</span>
+          <span class="code-tag mono" id="previewName">DMSEnPRDv01_01BA</span>
         </div>
       </div>
 
@@ -589,7 +593,7 @@
         <label for="deptFilterSelect">2. Filter by Department</label>
         <select id="deptFilterSelect">
           <option value="">All Departments</option>
-          <option value="Eg">Eg — Engineering</option>
+          <option value="En">En — Engineering</option>
           <option value="Mk">Mk — Marketing &amp; Sales</option>
           <option value="Op">Op — Operations &amp; Content</option>
         </select>
@@ -631,7 +635,7 @@
       <div class="field">
         <label for="deptSelect">2. Default Department</label>
         <select id="deptSelect">
-          <option value="Eg">Eg — Engineering</option>
+          <option value="En">En — Engineering</option>
           <option value="Mk">Mk — Marketing &amp; Sales</option>
           <option value="Op">Op — Operations &amp; Content</option>
         </select>
@@ -658,6 +662,17 @@
           <button id="importBtn" class="btn-secondary" type="button" disabled>Import JSON</button>
           <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
+      </div>
+
+      <!-- Separate from Database Backup: Manager / Admin AI Gatekeeper -->
+      <div class="field">
+        <div class="screen-head">
+          <label>5. AI Agent Gatekeeper (Manager / Admin)</label>
+          <button id="gatekeeperToggleBtn" class="icon-btn active" type="button">Gatekeeper: ON</button>
+        </div>
+        <div class="helper-text">Auto-fills short summaries up to 512 characters on Save. Separate from Document Controller Backup above.</div>
+        <label for="workerUrlInput" style="margin-top:6px;">AI Worker URL (Optional)</label>
+        <input id="workerUrlInput" type="url" placeholder="https://keen-pothos-3855b3.netlify.app/.netlify/functions/enrich" autocapitalize="off" autocomplete="off" spellcheck="false" />
       </div>
 
       <!-- Point 6: Long OAuth Client ID tucked behind + Advanced -->
@@ -697,33 +712,43 @@
     const DEFAULT_CLIENT_ID = "813799219992-edfbem7jl65g25a8i7dbdr0kbf4e3d4r.apps.googleusercontent.com";
     const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
     const DRIVE_FILENAME = "dms_index.json";
-    const LS_STATE_KEY = "docfile_dms_clean_v5";
+    const LS_STATE_KEY = "docfile_dms_alpha_v1";
     const LS_GUIDE_KEY = "docfile_dms_guide_on";
     const LS_THEME_KEY = "docfile_dms_dark_mode";
 
-    // Point 9: Eg = Engineering (En reserved for English)
+    // 2026-12-20 Locked Taxonomy: En = Engineering (English is default/blank in language slot)
     const MASTER_LEGEND = {
-      Eg: { name: "Engineering", types: ["GDE", "MLS", "PRD", "SPC"] },
-      Mk: { name: "Marketing & Sales", types: ["COP", "PLN", "QTE"] },
-      Op: { name: "Operations & Content", types: ["CUR", "EDT", "ACQ", "SUM"] }
+      En: { name: "Engineering", types: ["AUD", "GDE", "MAN", "MLS", "PRD", "SPC", "SRC"] },
+      Mk: { name: "Marketing", types: ["COP", "GDE", "PLN", "PRD", "RPT", "SPC"] },
+      Op: { name: "Operations", types: ["ADM", "AUD", "BKP", "GDE", "MLS", "POL", "SUM"] }
     };
 
     const TYPE_LABELS = {
-      CUR: "Curriculum", EDT: "Editorial / QA", SUM: "Summary", ACQ: "External Source",
-      PRD: "Product Plan", SPC: "Tech Spec", GDE: "Guide / Manual", MLS: "Milestone Log",
-      COP: "Copy / Brief", PLN: "Launch Plan", QTE: "Quote"
+      ADM: "Admin & Accounts",
+      AUD: "Audit & Test Log",
+      BKP: "Backup & Archive",
+      COP: "Copy & Scripts",
+      GDE: "Guide & SOP",
+      MAN: "Manifest & Schema",
+      MLS: "Milestone & Transfer Anchor",
+      PLN: "Plan & Brief",
+      POL: "Policy & Legal",
+      PRD: "Product Requirements",
+      RPT: "Performance Report",
+      SPC: "Technical Specification",
+      SRC: "Source Code",
+      SUM: "Management Summary"
     };
 
     const LANGS = [
-      { code: "", label: "None (Standard)" },
-      { code: "En", label: "En (English)" },
+      { code: "", label: "Default (English)" },
       { code: "Es", label: "Es (Spanish)" }
     ];
 
     const state = {
       view: "home",
-      dept: "Eg",
-      project: "Dm",
+      dept: "En",
+      project: "DMS",
       lang: "",
       docType: "PRD",
       filterDept: "",
@@ -734,36 +759,38 @@
       adminUnlocked: false,
       idSeq: 120,
       clientId: DEFAULT_CLIENT_ID,
+      workerUrl: "https://keen-pothos-3855b3.netlify.app/.netlify/functions/enrich",
+      gatekeeperOn: true,
       lastSynced: "",
       projects: [
-        { code: "Cw", name: "Company-Wide" },
-        { code: "Dm", name: "Docfile DMS" },
-        { code: "Pw", name: "Wayfarer PWA" }
+        { code: "DMS", name: "Docfile Management System" },
+        { code: "PWA", name: "Wayfarer" },
+        { code: "VIS", name: "Visual Support" }
       ],
       records: [
         {
-          id: "01B6", project: "Dm", lang: "", dept: "Eg", docType: "PRD", ver: "v01",
-          filename: "DmEgPRDv01_01B6",
+          id: "01B6", project: "DMS", lang: "", dept: "En", docType: "PRD", ver: "v01",
+          filename: "DMSEnPRDv01_01B6",
           summary: "Docfile DMS product plan covering naming, Global IDs, offline search, and QR badges.",
-          driveUrl: "", starred: true, date: "2026-11-27"
+          driveUrl: "", starred: true, date: "2026-12-20"
         },
         {
-          id: "01B7", project: "Dm", lang: "", dept: "Op", docType: "SUM", ver: "v01",
-          filename: "DmOpSUMv01_01B7",
+          id: "01B7", project: "DMS", lang: "", dept: "Op", docType: "SUM", ver: "v01",
+          filename: "DMSOpSUMv01_01B7",
           summary: "1-page Management Summary explaining File, Classify, Retrieve, and Interrogate.",
-          driveUrl: "", starred: true, date: "2026-11-29"
+          driveUrl: "", starred: true, date: "2026-12-20"
         },
         {
-          id: "01B8", project: "Pw", lang: "Es", dept: "Op", docType: "CUR", ver: "v01",
-          filename: "PwEsOpCURv01_01B8",
-          summary: "Wayfarer Castilian Spanish 250-phrase curriculum baseline across Modules 1 to 10.",
-          driveUrl: "", starred: true, date: "2026-11-28"
+          id: "01B8", project: "PWA", lang: "Es", dept: "En", docType: "GDE", ver: "v01",
+          filename: "PWAEsEnGDEv01_01B8",
+          summary: "Wayfarer Castilian Spanish Core/All phrase guide across Modules 1 to 10.",
+          driveUrl: "", starred: true, date: "2026-12-20"
         },
         {
-          id: "01B9", project: "Dm", lang: "", dept: "Mk", docType: "QTE", ver: "v01",
-          filename: "DmMkQTEv01_01B9",
-          summary: "Sample commercial quote for small-business DMS rollout with 10 staff seats.",
-          driveUrl: "", starred: false, date: "2026-11-28"
+          id: "01B9", project: "VIS", lang: "", dept: "Mk", docType: "COP", ver: "v01",
+          filename: "VISMkCOPv01_01B9",
+          summary: "Visual Support overview copy and user-facing quick-start messaging.",
+          driveUrl: "", starred: false, date: "2026-12-20"
         }
       ],
       auditLog: [],
@@ -783,13 +810,24 @@
       showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
     }
 
-    function nextGlobalId() {
+    function encodeGlobalId(seq) {
       const chars = "0123456789ABCDEFGHJKMNPQRSTUVWXYZ";
-      let n = state.idSeq + 1;
+      let n = seq;
       let out = "";
       for (let i = 0; i < 4; i++) {
         out = chars[n % chars.length] + out;
         n = Math.floor(n / chars.length);
+      }
+      return out;
+    }
+
+    function nextGlobalId() {
+      const used = new Set(state.records.map(r => r.id));
+      let seq = state.idSeq + 1;
+      let out = encodeGlobalId(seq);
+      while (used.has(out)) {
+        seq++;
+        out = encodeGlobalId(seq);
       }
       return out;
     }
@@ -807,7 +845,7 @@
       try {
         localStorage.setItem(LS_STATE_KEY, JSON.stringify({
           dept: state.dept, project: state.project, idSeq: state.idSeq,
-          clientId: state.clientId, lastSynced: state.lastSynced,
+          clientId: state.clientId, workerUrl: state.workerUrl, gatekeeperOn: state.gatekeeperOn, lastSynced: state.lastSynced,
           projects: state.projects, records: state.records,
           auditLog: state.auditLog, pendingTransfers: state.pendingTransfers
         }));
@@ -823,6 +861,8 @@
           if (d.project) state.project = d.project;
           if (typeof d.idSeq === "number") state.idSeq = d.idSeq;
           if (d.clientId) state.clientId = String(d.clientId).trim();
+          if (d.workerUrl) state.workerUrl = String(d.workerUrl).trim();
+          if (typeof d.gatekeeperOn === "boolean") state.gatekeeperOn = d.gatekeeperOn;
           if (d.lastSynced) state.lastSynced = d.lastSynced;
           if (Array.isArray(d.projects) && d.projects.length) {
             state.projects = d.projects.map(p => (p.code === "CW" || p.code === "Cw") ? { code: "Cw", name: "Company-Wide" } : p);
@@ -1148,8 +1188,6 @@
         if (state.filterProject && r.project !== state.filterProject) return false;
         if (state.filterType && r.docType !== state.filterType) return false;
         if (q) {
-          if (q.includes("quote")) return r.docType === "QTE";
-          if (q.includes("summar") || q.includes("sum")) return r.docType === "SUM";
           const hay = `${r.filename} ${r.id} ${r.summary} ${r.dept} ${projectName(r.project)} ${TYPE_LABELS[r.docType] || ""}`.toLowerCase();
           return hay.includes(q);
         }
@@ -1418,11 +1456,72 @@
       document.getElementById("summaryCount").textContent = String(e.target.value.length);
     };
 
-    document.getElementById("saveRecordBtn").onclick = () => {
-      const summary = document.getElementById("summaryInput").value.trim();
-      if (!summary) { showToast("Add a short summary first"); return; }
-      state.idSeq++;
+    async function runGatekeeperExpand(rawText) {
+      const projName = projectName(state.project);
+      const deptName = MASTER_LEGEND[state.dept]?.name || state.dept;
+      const docLabel = TYPE_LABELS[state.docType] || state.docType;
+      const previewCode = document.getElementById("previewName")?.textContent || "";
+
+      if (state.workerUrl && navigator.onLine) {
+        const res = await fetch(state.workerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            summary: rawText,
+            projectName: projName,
+            deptName,
+            docTypeLabel: docLabel,
+            filename: previewCode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.enrichedSummary) throw new Error(data.error || "Worker error");
+        return { text: data.enrichedSummary.slice(0, 512), mode: "live" };
+      }
+
+      const base = rawText || (docLabel + " record for " + projName + " under " + deptName + ".");
+      const extra = " Filed under " + projName + " (" + state.project + "), " + deptName + " (" + state.dept + "), " + docLabel + " (" + state.docType + "). Record ID " + previewCode + ". Search keywords: " + projName.toLowerCase() + ", " + deptName.toLowerCase() + ", " + docLabel.toLowerCase() + ", specification, status, review, version control, Google Drive index.";
+      return { text: (base + extra).replace(/\s+/g, " ").trim().slice(0, 512), mode: "demo" };
+    }
+
+    document.getElementById("saveRecordBtn").onclick = async () => {
+      const sEl = document.getElementById("summaryInput");
+      const countEl = document.getElementById("summaryCount");
+      const aiFillStatus = document.getElementById("aiFillStatus");
+      let summary = sEl.value.trim();
+      if (!summary && !state.gatekeeperOn) { showToast("Add a short summary first"); return; }
+
+      const saveBtn = document.getElementById("saveRecordBtn");
+      if (state.gatekeeperOn && summary.length < 450) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Gatekeeper filling 512...";
+        try {
+          const out = await runGatekeeperExpand(summary);
+          summary = out.text;
+          sEl.value = summary;
+          countEl.textContent = String(summary.length);
+          if (aiFillStatus) {
+            aiFillStatus.classList.remove("hidden");
+            aiFillStatus.textContent = (out.mode === "live" ? "Gatekeeper AI filled " : "Gatekeeper Demo filled ") + summary.length + " / 512 chars.";
+          }
+        } catch (err) {
+          if (!summary) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Document";
+            showToast("Offline: add a short summary first");
+            return;
+          }
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Save Document";
+        }
+      }
+
       const id = nextGlobalId();
+      state.idSeq++;
+      while (encodeGlobalId(state.idSeq) !== id) {
+        state.idSeq++;
+      }
       const rec = {
         id, project: state.project, lang: state.lang, dept: state.dept,
         docType: state.docType, ver: "v01",
@@ -1430,8 +1529,8 @@
         summary, driveUrl: "", starred: true, date: new Date().toISOString().slice(0, 10)
       };
       state.records.unshift(rec);
-      document.getElementById("summaryInput").value = "";
-      document.getElementById("summaryCount").textContent = "0";
+      sEl.value = "";
+      countEl.textContent = "0";
       saveLocal();
       switchView("home");
       openDetailModal(rec);
@@ -1511,6 +1610,54 @@
     }
     loadLocal();
     render();
+  
+    const gkBtn = document.getElementById("gatekeeperToggleBtn");
+    function syncGatekeeperUI() {
+      if (!gkBtn) return;
+      gkBtn.textContent = state.gatekeeperOn ? "Gatekeeper: ON" : "Gatekeeper: OFF";
+      gkBtn.classList.toggle("active", state.gatekeeperOn);
+    }
+    syncGatekeeperUI();
+    if (gkBtn) {
+      gkBtn.onclick = () => {
+        state.gatekeeperOn = !state.gatekeeperOn;
+        saveLocal();
+        syncGatekeeperUI();
+      };
+    }
+
+    const workerUrlEl = document.getElementById("workerUrlInput");
+    if (workerUrlEl) {
+      workerUrlEl.value = state.workerUrl || "";
+      workerUrlEl.addEventListener("input", () => {
+        state.workerUrl = workerUrlEl.value.trim();
+        saveLocal();
+      });
+    }
+
+    const aiFillBtn = document.getElementById("aiFillBtn");
+    const aiFillStatus = document.getElementById("aiFillStatus");
+    if (aiFillBtn) {
+      aiFillBtn.onclick = async () => {
+        const sEl = document.getElementById("summaryInput");
+        const countEl = document.getElementById("summaryCount");
+        aiFillBtn.disabled = true;
+        aiFillBtn.textContent = "Expanding...";
+        aiFillStatus.classList.remove("hidden");
+        try {
+          const out = await runGatekeeperExpand(sEl.value.trim());
+          sEl.value = out.text;
+          countEl.textContent = String(out.text.length);
+          aiFillStatus.textContent = (out.mode === "live" ? "Live AI filled " : "Demo Preview filled ") + out.text.length + " / 512 characters.";
+        } catch (err) {
+          aiFillStatus.textContent = err.message || "Could not enrich right now.";
+        } finally {
+          aiFillBtn.disabled = false;
+          aiFillBtn.textContent = "AI Fill to 512";
+        }
+      };
+    }
+
   </script>
 </body>
 </html>
