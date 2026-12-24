@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Docfile DMS — AI Gatekeeper 512 Test</title>
+  <title>Docfile DMS · juswundering</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#C87654" />
@@ -443,6 +443,234 @@
       z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
       max-width: 90%; text-align: center;
     }
+
+    /* === Inline Help Standard (DS Visual template: i icons + opposite-theme pop-downs) === */
+    .info-dot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--hint-border);
+      background: var(--hint-bg);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      font-style: italic;
+      font-family: Georgia, serif;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      vertical-align: middle;
+      user-select: none;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .info-dot::before {
+      content: "";
+      position: absolute;
+      inset: -11px;
+      border-radius: 50%;
+    }
+    .info-dot:hover,
+    .info-dot.open {
+      background: var(--hint-border);
+      color: var(--accent-fg);
+      transform: scale(1.06);
+    }
+    .info-dot:focus-visible {
+      outline: 2px solid var(--hint-border);
+      outline-offset: 2px;
+    }
+    .help-intro {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--hint-bg);
+      border: 2px solid var(--hint-border);
+      border-left: 6px solid var(--hint-border);
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.42;
+      font-weight: 500;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+    .help-intro .info-dot {
+      pointer-events: none;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+    }
+    .help-intro .info-dot::before { content: none; }
+
+    /* Opposite-theme color swap so help cards stand out clearly */
+    .help-pop {
+      margin-top: 8px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #051B24 0%, #144B5E 55%, #3690AA 100%);
+      color: #FFFFFF;
+      border: 2px solid #5BAEC4;
+      border-left: 6px solid #FBBF24;
+      font-size: 16px;
+      line-height: 1.5;
+      text-align: left;
+      box-shadow: 0 14px 32px rgba(5, 27, 36, 0.45);
+      animation: popFade 0.14s ease;
+    }
+    .help-pop.hidden { display: none !important; }
+    .help-pop p { margin: 0 0 10px 0; color: #FFFFFF; }
+    .help-pop p:last-child { margin-bottom: 0; }
+    .help-pop strong {
+      color: #FDE68A;
+      font-weight: 800;
+      display: block;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+    body.dark-mode .help-pop {
+      background: linear-gradient(135deg, #FFEDD5 0%, #FDBA74 100%);
+      color: #1F1412;
+      border: 2px solid #FB923C;
+      border-left: 6px solid #EA580C;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+    body.dark-mode .help-pop p { color: #1F1412; }
+    body.dark-mode .help-pop strong { color: #9A3412; }
+    @keyframes popFade {
+      from { opacity: 0; transform: translateY(-3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .top-actions {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 6px;
+      width: 100%;
+      flex-wrap: nowrap;
+    }
+    .top-actions .icon-btn {
+      padding: 8px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .top-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .top-btn-group .info-dot {
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+    }
+    .toolbar-pop-slot { display: flex; flex-direction: column; gap: 6px; }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .label-row > label { margin-bottom: 0; }
+    .tile-wrap { display: flex; flex-direction: column; gap: 0; }
+    .action-tile-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding-right: 12px;
+    }
+    .action-tile-row .action-tile {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding-right: 6px;
+    }
+    .signin-row { display: flex; flex-direction: column; gap: 0; }
+    .signin-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inline-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .inline-ctrl-row > button { flex: 1; }
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--glass-strong);
+      border: 1px solid var(--hint-border);
+      color: var(--text-main);
+    }
+    .audio-play-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--hint-border);
+      background: var(--hint-border);
+      color: var(--accent-fg);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+      padding-left: 2px;
+    }
+    .audio-play-btn.playing { padding-left: 0; }
+    .audio-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .audio-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .audio-sub { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+    .audio-scrubber { width: 100%; height: 5px; accent-color: var(--hint-border); cursor: pointer; }
+    .tour-spot {
+      position: relative;
+      z-index: 5;
+      box-shadow: 0 0 0 2.5px #FBBF24, 0 0 18px rgba(251, 191, 36, 0.55) !important;
+      border-radius: 12px;
+      transition: box-shadow 0.25s ease;
+    }
+    .tour-status {
+      font-size: 10.5px;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -456,11 +684,45 @@
         </div>
       </div>
       <div class="top-actions">
-        <button id="guideBtn" class="icon-btn" type="button">Guide: OFF</button>
-        <button id="themeBtn" class="icon-btn" type="button">Night Mode</button>
-        <button id="settingsBtn" class="icon-btn" type="button">Admin Setup</button>
+        <span class="top-btn-group">
+          <button id="themeBtn" class="icon-btn" type="button">Night Mode</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-theme" aria-expanded="false" aria-label="About Day Mode and Night Mode">i</span>
+        </span>
+        <span class="top-btn-group">
+          <button id="settingsBtn" class="icon-btn" type="button">Admin Setup</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-settingsTop" aria-expanded="false" aria-label="About Admin Setup">i</span>
+        </span>
       </div>
     </header>
+
+    <div class="toolbar-pop-slot">
+      <div id="help-theme" class="help-pop hidden" data-scope="global">
+  <p><strong>What it does:</strong> Switches the app between warm Apricot Day Mode and Deep Teal Night Mode.</p>
+  <p><strong>Why it helps:</strong> Keeps text easy to read in bright outdoor light or dim rooms without eye strain.</p>
+</div>
+      <div id="help-settingsTop" class="help-pop hidden" data-scope="global">
+  <p><strong>What it does:</strong> Opens project settings, Google Drive sync, locked backup, and the 512 summary switch.</p>
+  <p><strong>Why it helps:</strong> Keeps admin controls one tap away while keeping Home clean for daily filing.</p>
+</div>
+    </div>
+
+    <div class="help-intro" id="helpIntroTop">
+      <span class="info-dot" aria-hidden="true">i</span>
+      <span><strong style="display:block;font-size:15px;margin-bottom:3px;">Read these instructions first:</strong>Tap any <strong>i</strong> icon to see what it does and why it helps. Tap outside a card to close it.</span>
+    </div>
+
+    <div class="audio-bar" id="audioBar">
+      <button id="audioPlayBtn" class="audio-play-btn" type="button" aria-label="Play audio walkthrough">&#9654;</button>
+      <div class="audio-meta">
+        <div class="audio-title-row">
+          <span>Guided Tour v1 · What it does / Why it helps</span>
+          <span class="audio-sub" id="audioTime">0:00 / Ready</span>
+        </div>
+        <div class="tour-status" id="tourStatus">Audio track ready to link (v1_dms_walkthrough.mp4).</div>
+        <input id="audioScrub" class="audio-scrubber" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio progress" />
+      </div>
+      <audio id="walkthroughAudio" preload="none" src="v1_dms_walkthrough.mp4"></audio>
+    </div>
 
     <!-- HOME -->
     <section id="viewHome" class="panel">
@@ -468,9 +730,18 @@
         Pick one action below to file a document, scan a QR badge, or search records.
       </div>
 
-      <div id="homeSignInBox" class="signin-card">
-        <div class="helper-text">Use your Google account to sync with Drive.</div>
-        <button id="homeSignInBtn" class="icon-btn" type="button" style="white-space:nowrap;">Sign In</button>
+      <div class="signin-row">
+        <div id="homeSignInBox" class="signin-card">
+          <div class="helper-text">Use your Google account to sync with Drive.</div>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <button id="homeSignInBtn" class="icon-btn" type="button" style="white-space:nowrap;">Sign In</button>
+            <span class="info-dot" role="button" tabindex="0" data-help="help-signin" aria-expanded="false" aria-label="About Google Sign In">i</span>
+          </div>
+        </div>
+        <div id="help-signin" class="help-pop hidden" data-scope="home">
+  <p><strong>What it does:</strong> Connects this app to your own Google Drive account to read and save your index file.</p>
+  <p><strong>Why it helps:</strong> You only need a Google account to sync; your documents stay inside your own Drive.</p>
+</div>
       </div>
 
       <div id="incomingTransferBanner" class="notice-banner hidden">
@@ -479,21 +750,39 @@
       </div>
 
       <div class="action-grid">
-        <button id="goFileBtn" class="action-tile" type="button">
-          <div class="action-tile-main">
-            <span class="action-tile-title">1. File &amp; Classify</span>
-            <span class="action-tile-sub">Add a new document and assign its permanent ID</span>
+        <div class="tile-wrap">
+          <div class="action-tile-row">
+            <button id="goFileBtn" class="action-tile" type="button">
+              <div class="action-tile-main">
+                <span class="action-tile-title">1. File &amp; Classify</span>
+                <span class="action-tile-sub">Add a new document and assign its permanent ID</span>
+              </div>
+              <span class="action-arrow">→</span>
+            </button>
+            <span class="info-dot" role="button" tabindex="0" data-help="help-fileTile" aria-expanded="false" aria-label="About File and Classify">i</span>
           </div>
-          <span class="action-arrow">→</span>
-        </button>
+          <div id="help-fileTile" class="help-pop hidden" data-scope="home">
+  <p><strong>What it does:</strong> Opens the filing screen to give any document its code, permanent 4-character ID, and 512 summary.</p>
+  <p><strong>Why it helps:</strong> Keeps every new document cleanly named and searchable from day one.</p>
+</div>
+        </div>
 
-        <button id="goFindBtn" class="action-tile" type="button">
-          <div class="action-tile-main">
-            <span class="action-tile-title">2. Retrieve &amp; Interrogate</span>
-            <span class="action-tile-sub">Scan a QR badge, search, or ask a question</span>
+        <div class="tile-wrap">
+          <div class="action-tile-row">
+            <button id="goFindBtn" class="action-tile" type="button">
+              <div class="action-tile-main">
+                <span class="action-tile-title">2. Retrieve &amp; Interrogate</span>
+                <span class="action-tile-sub">Scan a QR badge, search, or ask a question</span>
+              </div>
+              <span class="action-arrow">→</span>
+            </button>
+            <span class="info-dot" role="button" tabindex="0" data-help="help-findTile" aria-expanded="false" aria-label="About Retrieve and Interrogate">i</span>
           </div>
-          <span class="action-arrow">→</span>
-        </button>
+          <div id="help-findTile" class="help-pop hidden" data-scope="home">
+  <p><strong>What it does:</strong> Opens the search screen with QR scanning, ID lookup, filters, and summary search.</p>
+  <p><strong>Why it helps:</strong> Finds the right file in seconds without digging through folders.</p>
+</div>
+        </div>
       </div>
 
       <div class="screen-head" style="margin-top:4px;">
@@ -512,40 +801,63 @@
       </div>
 
       <div class="field">
-        <label for="fileProjectSelect">1. Project or Company-Wide (Cw)</label>
+        <div class="label-row"><label for="fileProjectSelect">1. Project or Company-Wide (Cw)</label><span class="info-dot" role="button" tabindex="0" data-help="help-project" aria-expanded="false" aria-label="About Project code">i</span></div>
         <select id="fileProjectSelect"></select>
+        <div id="help-project" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Sets the 3-letter project code (DMS, PWA, or VIS) for the document.</p>
+  <p><strong>Why it helps:</strong> Groups every document under the right project so you can filter instantly later.</p>
+</div>
       </div>
 
       <div class="field">
-        <label for="fileDeptSelect">2. Department (Active at Creation)</label>
+        <div class="label-row"><label for="fileDeptSelect">2. Department (Active at Creation)</label><span class="info-dot" role="button" tabindex="0" data-help="help-dept" aria-expanded="false" aria-label="About Department code">i</span></div>
         <select id="fileDeptSelect">
           <option value="En">En — Engineering</option>
           <option value="Mk">Mk — Marketing &amp; Sales</option>
           <option value="Op">Op — Operations &amp; Content</option>
         </select>
+        <div id="help-dept" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Chooses the owning department: En (Engineering), Mk (Marketing), or Op (Operations).</p>
+  <p><strong>Why it helps:</strong> Shows only the document types that belong to that department so filing stays accurate.</p>
+</div>
       </div>
 
       <div class="field">
-        <label for="fileTypeSelect">3. Document Type (<span id="fileDeptName">Engineering</span>)</label>
+        <div class="label-row"><label for="fileTypeSelect">3. Document Type (<span id="fileDeptName">Engineering</span>)</label><span class="info-dot" role="button" tabindex="0" data-help="help-doctype" aria-expanded="false" aria-label="About Document Type">i</span></div>
         <select id="fileTypeSelect"></select>
+        <div id="help-doctype" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Selects one of the 14 locked document types that fit the chosen department.</p>
+  <p><strong>Why it helps:</strong> Standardizes names across the whole company with zero guesswork.</p>
+</div>
       </div>
 
       <div>
-        <button id="moreOptsBtn" class="icon-btn" type="button">+ More Options (Language)</button>
+        <div class="inline-ctrl-row">
+          <button id="moreOptsBtn" class="icon-btn" type="button" style="flex:0 1 auto;">+ More Options (Language)</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-lang" aria-expanded="false" aria-label="About Language option">i</span>
+        </div>
         <div id="moreOptsBox" class="field hidden" style="margin-top:8px;">
           <label>Optional Language Slot</label>
           <div id="langPills" class="pill-wrap"></div>
         </div>
+        <div id="help-lang" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Adds an optional 2-letter language code (such as Es for Spanish). English stays blank by default.</p>
+  <p><strong>Why it helps:</strong> Keeps filenames short while still separating translated documents cleanly.</p>
+</div>
       </div>
 
       <div class="field">
-        <label for="summaryInput">4. Short Summary (<span id="summaryCount">0</span> / 512 characters)</label>
-        <div class="helper-text">Write 1 or 2 short sentences. If you leave space, the AI Agent Gatekeeper fills it out to 512 characters on Save.</div>
+        <div class="label-row"><label for="summaryInput">4. Short Summary (<span id="summaryCount">0</span> / 512 characters)</label><span class="info-dot" role="button" tabindex="0" data-help="help-summary" aria-expanded="false" aria-label="About 512-character summary">i</span></div>
+        <div class="helper-text">Write 1 or 2 short sentences. If you leave space, the 512 helper fills it out to 512 characters on Save.</div>
         <textarea id="summaryInput" maxlength="512" placeholder="Describe this document in 1 or 2 short sentences..."></textarea>
         <div class="btn-row" style="margin-top:6px;">
           <button id="aiFillBtn" class="btn-secondary" type="button">AI Fill to 512</button>
         </div>
         <div id="aiFillStatus" class="helper-text hidden"></div>
+        <div id="help-summary" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Accepts a short note and can expand it up to 512 characters using your live Netlify helper (with offline fallback).</p>
+  <p><strong>Why it helps:</strong> Lets staff search inside every document in seconds without opening long files.</p>
+</div>
       </div>
 
       <div class="field">
@@ -555,7 +867,16 @@
         </div>
       </div>
 
-      <button id="saveRecordBtn" class="btn-primary" type="button">Save Document</button>
+      <div>
+        <div class="inline-ctrl-row">
+          <button id="saveRecordBtn" class="btn-primary" type="button">Save Document</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-save" aria-expanded="false" aria-label="About Save Document">i</span>
+        </div>
+        <div id="help-save" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Locks the new filename, permanent 4-character Global ID, version v01, and 512 summary in your index.</p>
+  <p><strong>Why it helps:</strong> Creates a printable QR badge and keeps the record ready to sync to Google Drive.</p>
+</div>
+      </div>
 
       <div class="bottom-back-bar">
         <button class="icon-btn back-home" type="button">← Home</button>
@@ -571,22 +892,40 @@
       </div>
 
       <div class="qr-scan-box">
-        <button id="scanQrBtn" class="btn-primary" type="button">Scan QR Code</button>
+        <div class="inline-ctrl-row">
+          <button id="scanQrBtn" class="btn-primary" type="button">Scan QR Code</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-scanqr" aria-expanded="false" aria-label="About Scan QR Code">i</span>
+        </div>
         <div class="helper-text">Tap Scan QR Code and point your camera at a paper badge, or type the 4-character ID below.</div>
         <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
         <button id="stopScanBtn" class="btn-secondary hidden" type="button">Stop Camera</button>
+        <div id="help-scanqr" class="help-pop hidden" data-scope="find">
+  <p><strong>What it does:</strong> Uses your iPhone camera to scan a printed QR badge stuck to a paper binder or folder.</p>
+  <p><strong>Why it helps:</strong> Links physical paperwork straight to its exact digital record in one tap.</p>
+</div>
       </div>
 
-      <div class="btn-row">
-        <input id="queryInput" type="text" placeholder="Type 4-char ID, word, or question..." style="flex:3;" />
-        <button id="askBtn" class="btn-primary" type="button" style="flex:1;">Send</button>
+      <div class="field">
+        <div class="label-row"><label for="queryInput">Search by ID, word, or question</label><span class="info-dot" role="button" tabindex="0" data-help="help-search" aria-expanded="false" aria-label="About Search">i</span></div>
+        <div class="btn-row">
+          <input id="queryInput" type="text" placeholder="Type 4-char ID, word, or question..." style="flex:3;" />
+          <button id="askBtn" class="btn-primary" type="button" style="flex:1;">Send</button>
+        </div>
+        <div id="help-search" class="help-pop hidden" data-scope="find">
+  <p><strong>What it does:</strong> Checks the 4-character Global ID, filename, codes, and all 512-character summaries at once.</p>
+  <p><strong>Why it helps:</strong> Answers everyday questions fast even when you forget the exact file name.</p>
+</div>
       </div>
 
       <div id="answerCard" class="answer-card hidden"></div>
 
       <div class="field">
-        <label for="projectFilterSelect">1. Filter by Project</label>
+        <div class="label-row"><label for="projectFilterSelect">1. Filter by Project</label><span class="info-dot" role="button" tabindex="0" data-help="help-filters" aria-expanded="false" aria-label="About Filter dropdowns">i</span></div>
         <select id="projectFilterSelect"></select>
+        <div id="help-filters" class="help-pop hidden" data-scope="find">
+  <p><strong>What it does:</strong> Narrows your document list by Project, Department, and Document Type.</p>
+  <p><strong>Why it helps:</strong> Cuts a large index down to the exact few records you need right now.</p>
+</div>
       </div>
 
       <div class="field">
@@ -643,18 +982,22 @@
 
       <!-- Point 2 & 7: No duplicate Sign In; Retrieve from Drive -->
       <div class="field">
-        <label>3. Google Drive Sync</label>
+        <div class="label-row"><label>3. Google Drive Sync</label><span class="info-dot" role="button" tabindex="0" data-help="help-drivesync" aria-expanded="false" aria-label="About Google Drive Sync">i</span></div>
         <div id="driveSyncInfo" style="font-size:12px;color:var(--text-muted);">Drive Sync: Not Connected (Sign in from Home)</div>
         <div class="btn-row">
           <button id="pullDriveBtn" class="btn-secondary" type="button">Retrieve from Drive</button>
           <button id="saveDriveBtn" class="btn-secondary" type="button">Save to Drive</button>
         </div>
+        <div id="help-drivesync" class="help-pop hidden" data-scope="settings">
+  <p><strong>What it does:</strong> Pulls the latest dms_index.json from Google Drive or saves your new changes back to Drive.</p>
+  <p><strong>Why it helps:</strong> Keeps your iPhone and Google Drive in sync when you work online or offline.</p>
+</div>
       </div>
 
       <!-- Point 1: Greyed-out Database Backup unless Admin unlocks -->
       <div class="field">
         <div class="screen-head">
-          <label>4. Database Backup (Admin Only)</label>
+          <div style="display:inline-flex;align-items:center;gap:6px;"><label>4. Database Backup (Admin Only)</label><span class="info-dot" role="button" tabindex="0" data-help="help-backup" aria-expanded="false" aria-label="About Locked Admin Backup">i</span></div>
           <button id="unlockBackupBtn" class="icon-btn" type="button">Unlock Admin</button>
         </div>
         <div class="btn-row">
@@ -662,17 +1005,25 @@
           <button id="importBtn" class="btn-secondary" type="button" disabled>Import JSON</button>
           <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
         </div>
+        <div id="help-backup" class="help-pop hidden" data-scope="settings">
+  <p><strong>What it does:</strong> Stays greyed out and locked until an administrator unlocks it to export or import dms_index.json.</p>
+  <p><strong>Why it helps:</strong> Protects your master index from accidental overwrites during normal daily work.</p>
+</div>
       </div>
 
       <!-- Separate from Database Backup: Manager / Admin AI Gatekeeper -->
       <div class="field">
         <div class="screen-head">
-          <label>5. AI Agent Gatekeeper (Manager / Admin)</label>
+          <div style="display:inline-flex;align-items:center;gap:6px;"><label>5. AI Agent Gatekeeper (Manager / Admin)</label><span class="info-dot" role="button" tabindex="0" data-help="help-gatekeeper" aria-expanded="false" aria-label="About 512 Gatekeeper toggle">i</span></div>
           <button id="gatekeeperToggleBtn" class="icon-btn active" type="button">Gatekeeper: ON</button>
         </div>
         <div class="helper-text">Auto-fills short summaries up to 512 characters on Save. Separate from Document Controller Backup above.</div>
         <label for="workerUrlInput" style="margin-top:6px;">AI Worker URL (Optional)</label>
         <input id="workerUrlInput" type="url" placeholder="https://keen-pothos-3855b3.netlify.app/.netlify/functions/enrich" autocapitalize="off" autocomplete="off" spellcheck="false" />
+        <div id="help-gatekeeper" class="help-pop hidden" data-scope="settings">
+  <p><strong>What it does:</strong> Turns automatic 512-character summary expansion ON or OFF and holds your live Netlify endpoint address.</p>
+  <p><strong>Why it helps:</strong> Lets a manager control summary quality from one switch without changing any code.</p>
+</div>
       </div>
 
       <!-- Point 6: Long OAuth Client ID tucked behind + Advanced -->
@@ -882,15 +1233,15 @@
     }
 
     function applyHeaderUI() {
-      const inSetup = state.view === "settings";
-      const gBtn = document.getElementById("guideBtn");
-      gBtn.classList.toggle("hidden", inSetup);
-      gBtn.textContent = guideOn ? "Guide: ON" : "Guide: OFF";
-      gBtn.classList.toggle("active", guideOn);
-
+      guideOn = false;
       ["hintHome", "hintFile", "hintFind"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", inSetup || !guideOn);
+        if (el) el.classList.add("hidden");
+      });
+      document.querySelectorAll(".help-pop").forEach(pop => pop.classList.add("hidden"));
+      document.querySelectorAll(".info-dot[data-help]").forEach(dot => {
+        dot.classList.remove("open");
+        dot.setAttribute("aria-expanded", "false");
       });
 
       const isDark = document.body.classList.contains("dark-mode");
@@ -910,10 +1261,7 @@
     function switchView(v) {
       stopScanner();
       state.view = v;
-      if (v === "settings" && guideOn) {
-        guideOn = false;
-        try { localStorage.setItem(LS_GUIDE_KEY, "0"); } catch (e) {}
-      }
+      // Help icons remain available in Admin Setup
       ["home", "file", "find", "settings"].forEach(name => {
         const cap = name.charAt(0).toUpperCase() + name.slice(1);
         document.getElementById("view" + cap).classList.toggle("hidden", name !== v);
@@ -1386,11 +1734,7 @@
       renderHome();
     };
 
-    document.getElementById("guideBtn").onclick = () => {
-      guideOn = !guideOn;
-      try { localStorage.setItem(LS_GUIDE_KEY, guideOn ? "1" : "0"); } catch (e) {}
-      applyHeaderUI();
-    };
+    // Help toggle button removed; single-tap i icons remain active.
     document.getElementById("themeBtn").onclick = () => {
       const isDark = document.body.classList.toggle("dark-mode");
       try { localStorage.setItem(LS_THEME_KEY, isDark ? "dark" : "day"); } catch (e) {}
@@ -1657,6 +2001,122 @@
         }
       };
     }
+
+
+    // === DS Visual Standard: Inline i-Icon Help + Synced Tour Controller ===
+    function ensureVisible(primaryEl, popEl) {
+      setTimeout(() => {
+        const margin = 20;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const rects = [];
+        if (primaryEl) rects.push(primaryEl.getBoundingClientRect());
+        if (popEl && !popEl.classList.contains("hidden")) rects.push(popEl.getBoundingClientRect());
+        if (!rects.length) return;
+        const top = Math.min(...rects.map((r) => r.top));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        const avail = vh - margin * 2;
+        if (top >= margin && bottom <= vh - margin) return;
+        const delta = (bottom - top <= avail)
+          ? (bottom > vh - margin ? bottom - (vh - margin) : top - margin)
+          : top - margin;
+        try { window.scrollBy({ top: delta, behavior: "smooth" }); } catch (_) { window.scrollBy(0, delta); }
+      }, 60);
+    }
+
+    function toggleSingleHelp(dot) {
+      const targetId = dot.getAttribute("data-help");
+      const pop = targetId ? document.getElementById(targetId) : null;
+      if (!pop) return;
+      const isHidden = pop.classList.contains("hidden");
+      if (!guideOn) {
+        document.querySelectorAll(".help-pop").forEach((p) => p.classList.add("hidden"));
+        document.querySelectorAll(".info-dot[data-help]").forEach((d) => {
+          d.classList.remove("open");
+          d.setAttribute("aria-expanded", "false");
+        });
+      }
+      pop.classList.toggle("hidden", !isHidden);
+      dot.classList.toggle("open", isHidden);
+      dot.setAttribute("aria-expanded", isHidden ? "true" : "false");
+      if (isHidden) ensureVisible(dot, pop);
+    }
+
+    document.querySelectorAll(".info-dot[data-help]").forEach((dot) => {
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        toggleSingleHelp(dot);
+      });
+      dot.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.stopPropagation();
+          e.preventDefault();
+          toggleSingleHelp(dot);
+        }
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (guideOn) return;
+      if (e.target.closest(".info-dot[data-help]") || e.target.closest(".help-pop")) return;
+      document.querySelectorAll(".help-pop").forEach((p) => p.classList.add("hidden"));
+      document.querySelectorAll(".info-dot[data-help]").forEach((d) => {
+        d.classList.remove("open");
+        d.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Audio walkthrough bar (ready for v1_dms_walkthrough.mp4)
+    (function() {
+      const audio = document.getElementById("walkthroughAudio");
+      const playBtn = document.getElementById("audioPlayBtn");
+      const scrub = document.getElementById("audioScrub");
+      const timeEl = document.getElementById("audioTime");
+      const statusEl = document.getElementById("tourStatus");
+      if (!audio || !playBtn || !scrub || !timeEl) return;
+
+      function fmt(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ":" + (s < 10 ? "0" + s : s);
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (audio.paused) {
+          audio.play().catch(() => {
+            if (statusEl) statusEl.textContent = "Add v1_dms_walkthrough.mp4 beside index.html to play audio.";
+          });
+        } else {
+          audio.pause();
+        }
+      });
+      audio.addEventListener("play", () => {
+        playBtn.innerHTML = "&#10074;&#10074;";
+        playBtn.classList.add("playing");
+        if (statusEl) statusEl.textContent = "Playing guided tour...";
+      });
+      audio.addEventListener("pause", () => {
+        playBtn.innerHTML = "&#9654;";
+        playBtn.classList.remove("playing");
+        if (statusEl) statusEl.textContent = "Paused — tap play to resume";
+      });
+      audio.addEventListener("loadedmetadata", () => {
+        timeEl.textContent = "0:00 / " + fmt(audio.duration);
+        if (statusEl) statusEl.textContent = "Tap Play for the guided audio tour.";
+      });
+      audio.addEventListener("timeupdate", () => {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          scrub.value = (audio.currentTime / audio.duration) * 100;
+          timeEl.textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration);
+        }
+      });
+      scrub.addEventListener("input", () => {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (scrub.value / 100) * audio.duration;
+        }
+      });
+    })();
 
   </script>
 </body>
