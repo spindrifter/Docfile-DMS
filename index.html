@@ -6,7 +6,7 @@
   <title>Docfile DMS · juswundering</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#C87654" />
+  <meta name="theme-color" content="#051B24" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -86,7 +86,7 @@
 
     html {
       min-height: 100%;
-      background: #C87654;
+      background: #051B24;
     }
 
     body {
@@ -673,7 +673,7 @@
     }
   </style>
 </head>
-<body>
+<body class="dark-mode">
   <div class="app">
     <header class="topbar">
       <div class="brand">
@@ -685,7 +685,7 @@
       </div>
       <div class="top-actions">
         <span class="top-btn-group">
-          <button id="themeBtn" class="icon-btn" type="button">Night Mode</button>
+          <button id="themeBtn" class="icon-btn" type="button">Day Mode</button>
           <span class="info-dot" role="button" tabindex="0" data-help="help-theme" aria-expanded="false" aria-label="About Day Mode and Night Mode">i</span>
         </span>
         <span class="top-btn-group">
@@ -715,10 +715,10 @@
       <button id="audioPlayBtn" class="audio-play-btn" type="button" aria-label="Play audio walkthrough">&#9654;</button>
       <div class="audio-meta">
         <div class="audio-title-row">
-          <span>Guided Tour v1 · What it does / Why it helps</span>
-          <span class="audio-sub" id="audioTime">0:00 / Ready</span>
+          <span>Guided Tour v1 · What it does / Why it helps (4:59)</span>
+          <span class="audio-sub" id="audioTime">0:00 / 4:59</span>
         </div>
-        <div class="tour-status" id="tourStatus">Audio track ready to link (v1_dms_walkthrough.mp4).</div>
+        <div class="tour-status" id="tourStatus">Tap Play for the 5-minute guided audio tour.</div>
         <input id="audioScrub" class="audio-scrubber" type="range" min="0" max="100" value="0" step="0.1" aria-label="Audio progress" />
       </div>
       <audio id="walkthroughAudio" preload="none" src="v1_dms_walkthrough.mp4"></audio>
@@ -1223,8 +1223,10 @@
           if (Array.isArray(d.pendingTransfers)) state.pendingTransfers = d.pendingTransfers;
         }
         guideOn = localStorage.getItem(LS_GUIDE_KEY) === "1";
-        if (localStorage.getItem(LS_THEME_KEY) === "dark") {
+        if (localStorage.getItem(LS_THEME_KEY) !== "day") {
           document.body.classList.add("dark-mode");
+        } else {
+          document.body.classList.remove("dark-mode");
         }
       } catch (e) {}
       if (!MASTER_LEGEND[state.dept].types.includes(state.docType)) {
@@ -2066,7 +2068,7 @@
       });
     });
 
-    // Audio walkthrough bar (ready for v1_dms_walkthrough.mp4)
+    // Synced Guided Audio Tour (DS Visual standard: auto-navigates, highlights control, opens matching i card)
     (function() {
       const audio = document.getElementById("walkthroughAudio");
       const playBtn = document.getElementById("audioPlayBtn");
@@ -2075,6 +2077,9 @@
       const statusEl = document.getElementById("tourStatus");
       if (!audio || !playBtn || !scrub || !timeEl) return;
 
+      let lastCueIdx = -1;
+      let userPaused = false;
+
       function fmt(sec) {
         if (!isFinite(sec) || sec < 0) return "0:00";
         const m = Math.floor(sec / 60);
@@ -2082,42 +2087,149 @@
         return m + ":" + (s < 10 ? "0" + s : s);
       }
 
+      function clearSpots() {
+        document.querySelectorAll(".tour-spot").forEach((el) => el.classList.remove("tour-spot"));
+      }
+
+      function closeAllPops() {
+        guideOn = false;
+        document.querySelectorAll(".help-pop").forEach((pop) => pop.classList.add("hidden"));
+        document.querySelectorAll(".info-dot[data-help]").forEach((d) => {
+          d.classList.remove("open");
+          d.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function setTheme(dark) {
+        document.body.classList.toggle("dark-mode", dark);
+        const tb = document.getElementById("themeBtn");
+        if (tb) tb.textContent = dark ? "Day Mode" : "Night Mode";
+      }
+
+      function spotAndOpen(viewName, targetSel, popId) {
+        if (viewName && state.view !== viewName) {
+          switchView(viewName);
+        }
+        clearSpots();
+        closeAllPops();
+        let activePop = null;
+        if (popId) {
+          activePop = document.getElementById(popId);
+          if (activePop) {
+            activePop.classList.remove("hidden");
+            const dot = document.querySelector('.info-dot[data-help="' + popId + '"]');
+            if (dot) {
+              dot.classList.add("open");
+              dot.setAttribute("aria-expanded", "true");
+            }
+          }
+        }
+        let activeEl = null;
+        if (targetSel) {
+          activeEl = document.querySelector(targetSel);
+          if (activeEl) activeEl.classList.add("tour-spot");
+        }
+        if (activeEl || activePop) {
+          ensureVisible(activeEl || activePop, activePop);
+        }
+      }
+
+      // Timed cues aligned to natural speech pauses in v1_dms_walkthrough.mp4 (299.6s)
+      const CUES = [
+        { t: 0.0,   label: "Home · Welcome (Charon = What · Claire = Why)", run: () => { setTheme(true); switchView("home"); closeAllPops(); clearSpots(); } },
+        { t: 21.0,  label: "Top Bar · Night Mode & Day Mode", run: () => { setTheme(false); spotAndOpen("home", "#themeBtn", "help-theme"); } },
+        { t: 36.6,  label: "Top Bar · Admin Setup", run: () => { setTheme(true); spotAndOpen("home", "#settingsBtn", "help-settingsTop"); } },
+        { t: 53.8,  label: "Home · Google Sign In", run: () => { spotAndOpen("home", "#homeSignInBtn", "help-signin"); } },
+        { t: 68.4,  label: "Home · 1. File & Classify", run: () => { spotAndOpen("home", "#goFileBtn", "help-fileTile"); } },
+        { t: 87.0,  label: "Home · 2. Retrieve & Interrogate", run: () => { spotAndOpen("home", "#goFindBtn", "help-findTile"); } },
+        { t: 100.9, label: "File · 1. Project Code (DMS, PWA, VIS)", run: () => { spotAndOpen("file", "#fileProjectSelect", "help-project"); } },
+        { t: 118.4, label: "File · 2. Department Code (En, Mk, Op)", run: () => { spotAndOpen("file", "#fileDeptSelect", "help-dept"); } },
+        { t: 135.5, label: "File · 3. Document Type (14 Locked Codes)", run: () => { spotAndOpen("file", "#fileTypeSelect", "help-doctype"); } },
+        { t: 151.7, label: "File · More Options (Language Slot)", run: () => { spotAndOpen("file", "#moreOptsBtn", "help-lang"); } },
+        { t: 168.0, label: "File · 4. Short Summary (512 Helper)", run: () => { spotAndOpen("file", "#summaryInput", "help-summary"); } },
+        { t: 185.0, label: "File · Save Document", run: () => { spotAndOpen("file", "#saveRecordBtn", "help-save"); } },
+        { t: 201.0, label: "Retrieve · Scan QR Code", run: () => { spotAndOpen("find", "#scanQrBtn", "help-scanqr"); } },
+        { t: 217.5, label: "Retrieve · Search by ID or Word", run: () => { spotAndOpen("find", "#queryInput", "help-search"); } },
+        { t: 233.0, label: "Retrieve · Filter Dropdowns", run: () => { spotAndOpen("find", "#projectFilterSelect", "help-filters"); } },
+        { t: 248.0, label: "Admin · Google Drive Sync", run: () => { spotAndOpen("settings", "#pullDriveBtn", "help-drivesync"); } },
+        { t: 263.5, label: "Admin · Database Backup (Admin Only)", run: () => { spotAndOpen("settings", "#unlockBackupBtn", "help-backup"); } },
+        { t: 278.7, label: "Admin · 512 Summary Helper Switch", run: () => { spotAndOpen("settings", "#gatekeeperToggleBtn", "help-gatekeeper"); } },
+        { t: 293.0, label: "Tour Complete · Tap Any i Icon Anytime", run: () => { clearSpots(); closeAllPops(); switchView("home"); setTheme(true); } }
+      ];
+
+      function runCueForTime(cur) {
+        let idx = 0;
+        for (let i = 0; i < CUES.length; i++) {
+          if (cur >= CUES[i].t) idx = i;
+        }
+        if (idx !== lastCueIdx) {
+          lastCueIdx = idx;
+          const cue = CUES[idx];
+          if (statusEl) statusEl.textContent = "Tour: " + cue.label;
+          cue.run();
+        }
+      }
+
       playBtn.addEventListener("click", () => {
         if (audio.paused) {
+          userPaused = false;
           audio.play().catch(() => {
             if (statusEl) statusEl.textContent = "Add v1_dms_walkthrough.mp4 beside index.html to play audio.";
           });
         } else {
+          userPaused = true;
           audio.pause();
         }
       });
+
       audio.addEventListener("play", () => {
         playBtn.innerHTML = "&#10074;&#10074;";
         playBtn.classList.add("playing");
-        if (statusEl) statusEl.textContent = "Playing guided tour...";
+        playBtn.setAttribute("aria-label", "Pause guided tour");
+        runCueForTime(audio.currentTime);
       });
+
       audio.addEventListener("pause", () => {
         playBtn.innerHTML = "&#9654;";
         playBtn.classList.remove("playing");
-        if (statusEl) statusEl.textContent = "Paused — tap play to resume";
+        playBtn.setAttribute("aria-label", "Play guided tour");
+        if (userPaused && statusEl) {
+          statusEl.textContent = "Paused — tap any i icon or press play to resume";
+        }
       });
+
       audio.addEventListener("loadedmetadata", () => {
         timeEl.textContent = "0:00 / " + fmt(audio.duration);
-        if (statusEl) statusEl.textContent = "Tap Play for the guided audio tour.";
+        if (statusEl) statusEl.textContent = "Tap Play for the 5-minute guided audio tour.";
       });
+
       audio.addEventListener("timeupdate", () => {
         if (isFinite(audio.duration) && audio.duration > 0) {
           scrub.value = (audio.currentTime / audio.duration) * 100;
           timeEl.textContent = fmt(audio.currentTime) + " / " + fmt(audio.duration);
         }
+        if (!audio.paused) runCueForTime(audio.currentTime);
       });
+
+      audio.addEventListener("ended", () => {
+        scrub.value = 0;
+        lastCueIdx = -1;
+        clearSpots();
+        closeAllPops();
+        switchView("home");
+        timeEl.textContent = "0:00 / " + fmt(audio.duration);
+        if (statusEl) statusEl.textContent = "Tour finished — press play to replay";
+      });
+
       scrub.addEventListener("input", () => {
         if (isFinite(audio.duration) && audio.duration > 0) {
           audio.currentTime = (scrub.value / 100) * audio.duration;
+          lastCueIdx = -1;
+          runCueForTime(audio.currentTime);
         }
       });
     })();
 
-  </script>
+    </script>
 </body>
 </html>
