@@ -108,7 +108,7 @@
     }
 
     .hidden { display: none !important; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums slashed-zero; }
 
     .topbar {
       display: flex;
@@ -396,6 +396,7 @@
       white-space: nowrap;
       flex-shrink: 0;
       font-size: 11.5px;
+      font-variant-numeric: tabular-nums slashed-zero;
       color: var(--text-muted);
       background: var(--glass);
       border: 1px solid var(--border);
@@ -424,9 +425,9 @@
       background: var(--bg-grad);
       border: 1.5px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 16px 16px max(32px, env(safe-area-inset-bottom));
       display: flex; flex-direction: column; gap: 12px;
-      max-height: 88vh; overflow-y: auto;
+      max-height: 84vh; overflow-y: auto;
     }
     .qr-frame {
       background: #FFFFFF;
@@ -1066,6 +1067,7 @@
     const LS_STATE_KEY = "docfile_dms_alpha_v1";
     const LS_GUIDE_KEY = "docfile_dms_guide_on";
     const LS_THEME_KEY = "docfile_dms_dark_mode";
+    const LS_DRIVE_KEY = "docfile_dms_drive_token";
 
     // 2026-12-20 Locked Taxonomy: En = Engineering (English is default/blank in language slot)
     const MASTER_LEGEND = {
@@ -1148,7 +1150,39 @@
       pendingTransfers: []
     };
 
-    const drive = { token: null, fileId: null, tokenClient: null };
+    const drive = { token: null, expiresAt: 0, fileId: null, tokenClient: null };
+
+    function saveDriveToken(token, expiresInSec) {
+      drive.token = token;
+      drive.expiresAt = Date.now() + Math.max(60, Number(expiresInSec) || 3500) * 1000 - 30000;
+      try {
+        localStorage.setItem(LS_DRIVE_KEY, JSON.stringify({ token: drive.token, expiresAt: drive.expiresAt }));
+      } catch (e) {}
+    }
+
+    function clearDriveToken() {
+      drive.token = null;
+      drive.expiresAt = 0;
+      try { localStorage.removeItem(LS_DRIVE_KEY); } catch (e) {}
+      const sl = document.getElementById("syncLabel");
+      if (sl) sl.textContent = "Available Offline";
+    }
+
+    function loadDriveToken() {
+      try {
+        const raw = localStorage.getItem(LS_DRIVE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d && d.token && d.expiresAt && d.expiresAt > Date.now()) {
+          drive.token = d.token;
+          drive.expiresAt = d.expiresAt;
+          const sl = document.getElementById("syncLabel");
+          if (sl) sl.textContent = "Connected to Google Drive";
+        } else {
+          localStorage.removeItem(LS_DRIVE_KEY);
+        }
+      } catch (e) {}
+    }
     let guideOn = false;
     let scanStream = null;
     let scanTimer = null;
@@ -1229,6 +1263,7 @@
           document.body.classList.remove("dark-mode");
         }
       } catch (e) {}
+      loadDriveToken();
       if (!MASTER_LEGEND[state.dept].types.includes(state.docType)) {
         state.docType = MASTER_LEGEND[state.dept].types[0];
       }
@@ -1612,13 +1647,13 @@
         scope: DRIVE_SCOPE,
         callback: (resp) => {
           if (resp.error) { showToast("Sign-in error"); return; }
-          drive.token = resp.access_token;
+          saveDriveToken(resp.access_token, resp.expires_in);
           document.getElementById("syncLabel").textContent = "Connected to Google Drive";
           showToast("Connected to Google Drive");
           render();
         }
       });
-      drive.tokenClient.requestAccessToken({ prompt: "consent" });
+      drive.tokenClient.requestAccessToken({ prompt: "" });
     }
 
     async function findDriveIndexId() {
@@ -1626,6 +1661,7 @@
       const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
         headers: { Authorization: "Bearer " + drive.token }
       });
+      if (res.status === 401) { clearDriveToken(); throw new Error("EXPIRED"); }
       if (!res.ok) throw new Error("Search failed");
       const data = await res.json();
       return (data.files && data.files[0]) ? data.files[0].id : null;
@@ -1652,6 +1688,7 @@
                  `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
         }
         const res = await fetch(url, { method, headers, body });
+        if (res.status === 401) { clearDriveToken(); throw new Error("EXPIRED"); }
         if (!res.ok) throw new Error("Save failed");
         const saved = await res.json();
         drive.fileId = saved.id || fid;
@@ -1659,7 +1696,7 @@
         saveLocal();
         showToast("Saved to Google Drive");
         renderSettings();
-      } catch (e) { showToast("Drive save failed"); }
+      } catch (e) { showToast(e.message === "EXPIRED" ? "Sign-in expired. Tap Sign In on Home." : "Drive save failed"); }
     }
 
     async function pullFromDrive() {
@@ -1671,6 +1708,7 @@
         const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`, {
           headers: { Authorization: "Bearer " + drive.token }
         });
+        if (res.status === 401) { clearDriveToken(); throw new Error("EXPIRED"); }
         if (!res.ok) throw new Error("Pull failed");
         const d = await res.json();
         if (Array.isArray(d.records)) state.records = d.records;
@@ -1681,7 +1719,7 @@
         saveLocal();
         showToast("Retrieved from Google Drive");
         render();
-      } catch (e) { showToast("Drive retrieve failed"); }
+      } catch (e) { showToast(e.message === "EXPIRED" ? "Sign-in expired. Tap Sign In on Home." : "Drive retrieve failed"); }
     }
 
     document.getElementById("scanQrBtn").onclick = async () => {
@@ -1802,6 +1840,24 @@
       document.getElementById("summaryCount").textContent = String(e.target.value.length);
     };
 
+    function cleanTrim512(input) {
+      let t = String(input || "").replace(/\s+/g, " ").trim();
+      if (t.endsWith("...") && t.length >= 500) {
+        t = t.slice(0, -3).trim();
+      }
+      if (t.length <= 512) {
+        if (/[.!?]$/.test(t) || t.length < 490) return t;
+      } else {
+        t = t.slice(0, 512).trim();
+      }
+      const lastEnd = Math.max(t.lastIndexOf(". "), t.lastIndexOf("! "), t.lastIndexOf("? "), t.lastIndexOf("."));
+      if (lastEnd >= 220) {
+        return t.slice(0, lastEnd + 1).trim();
+      }
+      const lastSpace = t.lastIndexOf(" ");
+      return (lastSpace > 0 ? t.slice(0, lastSpace) : t).trim();
+    }
+
     async function runGatekeeperExpand(rawText) {
       const projName = projectName(state.project);
       const deptName = MASTER_LEGEND[state.dept]?.name || state.dept;
@@ -1822,12 +1878,12 @@
         });
         const data = await res.json();
         if (!res.ok || !data.enrichedSummary) throw new Error(data.error || "Worker error");
-        return { text: data.enrichedSummary.slice(0, 512), mode: "live" };
+        return { text: cleanTrim512(data.enrichedSummary), mode: "live" };
       }
 
       const base = rawText || (docLabel + " record for " + projName + " under " + deptName + ".");
       const extra = " Filed under " + projName + " (" + state.project + "), " + deptName + " (" + state.dept + "), " + docLabel + " (" + state.docType + "). Record ID " + previewCode + ". Search keywords: " + projName.toLowerCase() + ", " + deptName.toLowerCase() + ", " + docLabel.toLowerCase() + ", specification, status, review, version control, Google Drive index.";
-      return { text: (base + extra).replace(/\s+/g, " ").trim().slice(0, 512), mode: "demo" };
+      return { text: cleanTrim512(base + extra), mode: "demo" };
     }
 
     document.getElementById("saveRecordBtn").onclick = async () => {
