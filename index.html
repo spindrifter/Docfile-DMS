@@ -2290,5 +2290,23 @@
     })();
 
     </script>
+  <script>
+    window.JW_REVIEW_MODE_ENABLED = true;
+    window.JW_REVIEW_CONTEXT = function () {
+      var names = {
+        home: "Home",
+        file: "File & Classify",
+        find: "Retrieve & Interrogate",
+        settings: "Admin Setup"
+      };
+      var v = (typeof state !== "undefined" && state && state.view) ? state.view : "home";
+      return {
+        app: "Docfile DMS",
+        screen: names[v] || v,
+        locationId: v
+      };
+    };
+  </script>
+  <script src="./review_mode.js"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
-const CACHE_NAME = "docfile-dms-v3ds-cache-v3";
+const CACHE_NAME = "docfile-dms-v3ds-cache-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./review_mode.js"
 ];
 
 self.addEventListener("install", (event) => {
