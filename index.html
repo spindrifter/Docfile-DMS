@@ -252,8 +252,11 @@
     }
     .action-arrow {
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--accent);
+      flex-shrink: 0;
+      padding: 2px 6px;
+      margin-right: 4px;
     }
 
     .qr-scan-box {
@@ -487,6 +490,15 @@
       outline: 2px solid var(--hint-border);
       outline-offset: 2px;
     }
+    .info-dot.info-dot-inline {
+      width: 18px;
+      height: 18px;
+      font-size: 10.5px;
+      margin: 0 2px;
+      cursor: default;
+      pointer-events: none;
+    }
+    .info-dot.info-dot-inline::before { display: none; }
     .help-intro {
       display: flex;
       align-items: flex-start;
@@ -586,12 +598,12 @@
     .action-tile-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 16px;
       width: 100%;
       background: var(--glass-strong);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding-right: 12px;
+      padding-right: 14px;
     }
     .action-tile-row .action-tile {
       flex: 1;
@@ -711,8 +723,8 @@
     </div>
 
     <div class="help-intro" id="helpIntroTop">
-      <span class="info-dot" aria-hidden="true">i</span>
-      <span><strong style="display:block;font-size:15px;margin-bottom:3px;">Read these instructions first:</strong>Tap any <strong>i</strong> icon to see what it does and why it helps. Tap outside a card to close it.</span>
+      <span class="info-dot" aria-hidden="true" style="pointer-events:none;">i</span>
+      <span><strong style="display:block;font-size:15.5px;margin-bottom:4px;">Read these instructions first:</strong>Tap any <span class="info-dot info-dot-inline" aria-hidden="true">i</span> icon next to a control to see what that control does and why it helps. The <strong>→</strong> arrow opens that screen. Tap outside a box to close it, or press <strong>Play</strong> below for a 5-minute guided walkthrough.</span>
     </div>
 
     <div class="audio-bar" id="audioBar">
@@ -790,7 +802,7 @@
       </div>
 
       <div class="screen-head" style="margin-top:4px;">
-        <span style="font-size:13px;font-weight:700;color:var(--text-muted);">Pinned Documents (Top 4 Active Desk Files)</span>
+        <span style="font-size:13px;font-weight:700;color:var(--text-muted);">Pinned Document</span>
         <span id="pinnedCount" class="code-tag">0 / 4</span>
       </div>
       <div id="homeCards" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -813,8 +825,23 @@
 </div>
       </div>
 
+      <div>
+        <div class="inline-ctrl-row">
+          <button id="moreOptsBtn" class="icon-btn" type="button" style="flex:0 1 auto;">2. Language (Optional 2-letter code)</button>
+          <span class="info-dot" role="button" tabindex="0" data-help="help-lang" aria-expanded="false" aria-label="About Language option">i</span>
+        </div>
+        <div id="moreOptsBox" class="field hidden" style="margin-top:8px;">
+          <label>Optional Language Slot (position 2 in filename)</label>
+          <div id="langPills" class="pill-wrap"></div>
+        </div>
+        <div id="help-lang" class="help-pop hidden" data-scope="file">
+  <p><strong>What it does:</strong> Adds an optional 2-letter language code (such as Es for Spanish) in position 2 of the filename. English stays blank by default.</p>
+  <p><strong>Why it helps:</strong> Follows the exact filename order while keeping translated documents cleanly separated.</p>
+</div>
+      </div>
+
       <div class="field">
-        <div class="label-row"><label for="fileDeptSelect">2. Department (Active at Creation)</label><span class="info-dot" role="button" tabindex="0" data-help="help-dept" aria-expanded="false" aria-label="About Department code">i</span></div>
+        <div class="label-row"><label for="fileDeptSelect">3. Department (Active at Creation)</label><span class="info-dot" role="button" tabindex="0" data-help="help-dept" aria-expanded="false" aria-label="About Department code">i</span></div>
         <select id="fileDeptSelect">
           <option value="En">En — Engineering</option>
           <option value="Mk">Mk — Marketing &amp; Sales</option>
@@ -827,7 +854,7 @@
       </div>
 
       <div class="field">
-        <div class="label-row"><label for="fileTypeSelect">3. Document Type (<span id="fileDeptName">Engineering</span>)</label><span class="info-dot" role="button" tabindex="0" data-help="help-doctype" aria-expanded="false" aria-label="About Document Type">i</span></div>
+        <div class="label-row"><label for="fileTypeSelect">4. Document Type (<span id="fileDeptName">Engineering</span>)</label><span class="info-dot" role="button" tabindex="0" data-help="help-doctype" aria-expanded="false" aria-label="About Document Type">i</span></div>
         <select id="fileTypeSelect"></select>
         <div id="help-doctype" class="help-pop hidden" data-scope="file">
   <p><strong>What it does:</strong> Selects one of the 14 locked document types that fit the chosen department.</p>
@@ -835,25 +862,10 @@
 </div>
       </div>
 
-      <div>
-        <div class="inline-ctrl-row">
-          <button id="moreOptsBtn" class="icon-btn" type="button" style="flex:0 1 auto;">+ More Options (Language)</button>
-          <span class="info-dot" role="button" tabindex="0" data-help="help-lang" aria-expanded="false" aria-label="About Language option">i</span>
-        </div>
-        <div id="moreOptsBox" class="field hidden" style="margin-top:8px;">
-          <label>Optional Language Slot</label>
-          <div id="langPills" class="pill-wrap"></div>
-        </div>
-        <div id="help-lang" class="help-pop hidden" data-scope="file">
-  <p><strong>What it does:</strong> Adds an optional 2-letter language code (such as Es for Spanish). English stays blank by default.</p>
-  <p><strong>Why it helps:</strong> Keeps filenames short while still separating translated documents cleanly.</p>
-</div>
-      </div>
-
       <div class="field">
-        <div class="label-row"><label for="summaryInput">4. Short Summary (<span id="summaryCount">0</span> / 512 characters)</label><span class="info-dot" role="button" tabindex="0" data-help="help-summary" aria-expanded="false" aria-label="About 512-character summary">i</span></div>
-        <div class="helper-text">Write 1 or 2 short sentences. If you leave space, the 512 helper fills it out to 512 characters on Save.</div>
-        <textarea id="summaryInput" maxlength="512" placeholder="Describe this document in 1 or 2 short sentences..."></textarea>
+        <div class="label-row"><label for="summaryInput">5. Document Description (<span id="summaryCount">0</span> / 512 characters)</label><span class="info-dot" role="button" tabindex="0" data-help="help-summary" aria-expanded="false" aria-label="About 512-character summary">i</span></div>
+        <div class="helper-text">This is a free-writing box. Describe the document in more detail — what you would normally have called it, its purpose, and why it matters. That detail helps people and plain-English search find the right file later without opening it. If you leave space, the 512 helper fills it out on Save.</div>
+        <textarea id="summaryInput" maxlength="512" placeholder="Describe this document freely — what you would normally call it, and its purpose..."></textarea>
         <div class="btn-row" style="margin-top:6px;">
           <button id="aiFillBtn" class="btn-secondary" type="button">AI Fill to 512</button>
         </div>
@@ -865,7 +877,7 @@
       </div>
 
       <div class="field">
-        <label>Auto ID Preview (Locked when Saved)</label>
+        <label>6. Version &amp; Unique ID Preview (Locked when Saved)</label>
         <div>
           <span class="code-tag mono" id="previewName">DMSEnPRDv01_01BA</span>
         </div>
@@ -900,12 +912,12 @@
           <button id="scanQrBtn" class="btn-primary" type="button">Scan QR Code</button>
           <span class="info-dot" role="button" tabindex="0" data-help="help-scanqr" aria-expanded="false" aria-label="About Scan QR Code">i</span>
         </div>
-        <div class="helper-text">Tap Scan QR Code and point your camera at a paper badge, or type the 4-character ID below.</div>
+        <div class="helper-text">Scanning the QR code (with its unique 4-character ID) is the easiest way to retrieve a document. If you do not have a QR code or ID, use the search bar or dropdown filters below.</div>
         <video id="scanVideo" class="scan-video hidden" playsinline muted></video>
         <button id="stopScanBtn" class="btn-secondary hidden" type="button">Stop Camera</button>
         <div id="help-scanqr" class="help-pop hidden" data-scope="find">
-  <p><strong>What it does:</strong> Uses your iPhone camera to scan a printed QR badge stuck to a paper binder or folder.</p>
-  <p><strong>Why it helps:</strong> Links physical paperwork straight to its exact digital record in one tap.</p>
+  <p><strong>What it does:</strong> Uses your iPhone camera to scan a printed QR badge stuck to a paper binder or folder. Together with the unique 4-character ID, this is the easiest way to pull up a document.</p>
+  <p><strong>Why it helps:</strong> Links physical paperwork straight to its exact digital record in one tap. If you do not have a QR code or ID, you can still find the file using the search bar or dropdown filters below.</p>
 </div>
       </div>
 
@@ -927,8 +939,8 @@
         <div class="label-row"><label for="projectFilterSelect">1. Filter by Project</label><span class="info-dot" role="button" tabindex="0" data-help="help-filters" aria-expanded="false" aria-label="About Filter dropdowns">i</span></div>
         <select id="projectFilterSelect"></select>
         <div id="help-filters" class="help-pop hidden" data-scope="find">
-  <p><strong>What it does:</strong> Narrows your document list by Project, Department, and Document Type.</p>
-  <p><strong>Why it helps:</strong> Cuts a large index down to the exact few records you need right now.</p>
+  <p><strong>What it does:</strong> Tap the dropdown arrow on Project, Department, or Document Type to open the list and select the right option inside that field.</p>
+  <p><strong>Why it helps:</strong> Quickly narrows a large index down to the exact records you need, even when you do not have the QR code or ID.</p>
 </div>
       </div>
 
@@ -953,7 +965,12 @@
       </div>
 
       <div id="findCards" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button id="showMoreBtn" class="btn-secondary hidden" type="button">Show All Documents</button>
+      <div id="findNavRow" class="btn-row hidden" style="align-items:center;justify-content:space-between;">
+        <button id="findPrevBtn" class="icon-btn" type="button" style="flex:0 0 auto;">← Prev</button>
+        <span id="findPosLabel" class="code-tag">1 of 1</span>
+        <button id="findNextBtn" class="icon-btn" type="button" style="flex:0 0 auto;">Next →</button>
+      </div>
+      <button id="showMoreBtn" class="btn-secondary hidden" type="button">Show List</button>
 
       <div class="bottom-back-bar">
         <button class="icon-btn back-home" type="button">← Home</button>
@@ -1021,12 +1038,12 @@
           <div style="display:inline-flex;align-items:center;gap:6px;"><label>5. AI Agent Gatekeeper (Manager / Admin)</label><span class="info-dot" role="button" tabindex="0" data-help="help-gatekeeper" aria-expanded="false" aria-label="About 512 Gatekeeper toggle">i</span></div>
           <button id="gatekeeperToggleBtn" class="icon-btn active" type="button">Gatekeeper: ON</button>
         </div>
-        <div class="helper-text">Auto-fills short summaries up to 512 characters on Save. Separate from Document Controller Backup above.</div>
+        <div class="helper-text">Helps turn short notes into full 512-character descriptions on Save so managers can use simple, plain-English questions to retrieve information about any document. Separate from Document Controller Backup above.</div>
         <label for="workerUrlInput" style="margin-top:6px;">AI Worker URL (Optional)</label>
         <input id="workerUrlInput" type="url" placeholder="https://keen-pothos-3855b3.netlify.app/.netlify/functions/enrich" autocapitalize="off" autocomplete="off" spellcheck="false" />
         <div id="help-gatekeeper" class="help-pop hidden" data-scope="settings">
   <p><strong>What it does:</strong> Turns automatic 512-character summary expansion ON or OFF and holds your live Netlify endpoint address.</p>
-  <p><strong>Why it helps:</strong> Lets a manager control summary quality from one switch without changing any code.</p>
+  <p><strong>Why it helps:</strong> Full 512-character descriptions let managers ask simple, plain-English questions to retrieve details about any document — without opening files or changing any code.</p>
 </div>
       </div>
 
@@ -1112,6 +1129,7 @@
       filterType: "",
       query: "",
       showAllFind: false,
+      findIndex: 0,
       adminUnlocked: false,
       idSeq: 120,
       clientId: DEFAULT_CLIENT_ID,
@@ -1307,6 +1325,11 @@
         document.getElementById("view" + cap).classList.toggle("hidden", name !== v);
       });
       document.getElementById("settingsBtn").classList.toggle("active", v === "settings");
+      const isHome = v === "home";
+      const helpIntroTopEl = document.getElementById("helpIntroTop");
+      const audioBarEl = document.getElementById("audioBar");
+      if (helpIntroTopEl) helpIntroTopEl.classList.toggle("hidden", !isHome);
+      if (audioBarEl) audioBarEl.classList.toggle("hidden", !isHome);
       render();
     }
 
@@ -1504,14 +1527,15 @@
           `${incoming.length} incoming transfer(s) for ${state.dept}: ${incoming[incoming.length - 1].filename}`;
       }
 
-      const starred = state.records.filter(r => r.starred).slice(0, 4);
-      document.getElementById("pinnedCount").textContent = `${starred.length} / 4`;
+      const allStarred = state.records.filter(r => r.starred);
+      const shown = allStarred.slice(0, 1);
+      document.getElementById("pinnedCount").textContent = allStarred.length ? `1 of ${allStarred.length}` : "0 of 0";
       const wrap = document.getElementById("homeCards");
       wrap.innerHTML = "";
-      if (!starred.length) {
+      if (!shown.length) {
         wrap.innerHTML = `<div class="card-meta">No pinned documents yet.</div>`;
       } else {
-        starred.forEach(r => wrap.appendChild(createCardEl(r)));
+        wrap.appendChild(createCardEl(shown[0]));
       }
     }
 
@@ -1593,16 +1617,35 @@
         ans.classList.add("hidden");
       }
 
-      // Point 4: Show 3 documents at first on Retrieve to keep iPhone page short
-      const cap = 3;
-      const visible = state.showAllFind ? list : list.slice(0, cap);
+      if (state.findIndex >= list.length) state.findIndex = Math.max(0, list.length - 1);
+      if (state.findIndex < 0) state.findIndex = 0;
+
+      const navRow = document.getElementById("findNavRow");
+      const posLabel = document.getElementById("findPosLabel");
+      const prevBtn = document.getElementById("findPrevBtn");
+      const nextBtn = document.getElementById("findNextBtn");
       const moreBtn = document.getElementById("showMoreBtn");
-      moreBtn.classList.toggle("hidden", list.length <= cap);
-      if (list.length > cap) {
-        moreBtn.textContent = state.showAllFind ? "Show Fewer (Top 3)" : `Show All (${list.length} Documents)`;
+    document.getElementById("findPrevBtn").onclick = () => { if (state.findIndex > 0) { state.findIndex--; renderFind(); } };
+    document.getElementById("findNextBtn").onclick = () => { state.findIndex++; renderFind(); };
+
+      const visible = state.showAllFind ? list : (list.length ? [list[state.findIndex]] : []);
+      if (list.length > 1 && !state.showAllFind) {
+        navRow.classList.remove("hidden");
+        posLabel.textContent = `${state.findIndex + 1} of ${list.length}`;
+        prevBtn.disabled = state.findIndex === 0;
+        nextBtn.disabled = state.findIndex >= list.length - 1;
+      } else {
+        navRow.classList.add("hidden");
       }
 
-      document.getElementById("resultsCount").textContent = `${list.length} document${list.length === 1 ? "" : "s"}`;
+      moreBtn.classList.toggle("hidden", list.length <= 1);
+      if (list.length > 1) {
+        moreBtn.textContent = state.showAllFind ? "Show 1 Card" : `Show List (${list.length} Documents)`;
+      }
+
+      document.getElementById("resultsCount").textContent = state.showAllFind
+        ? `${list.length} document${list.length === 1 ? "" : "s"}`
+        : (list.length ? `${state.findIndex + 1} of ${list.length}` : "0 of 0");
       const wrap = document.getElementById("findCards");
       wrap.innerHTML = "";
       if (!visible.length) {
@@ -1625,6 +1668,11 @@
     }
 
     function render() {
+      const isHome = state.view === "home";
+      const helpIntroTopEl = document.getElementById("helpIntroTop");
+      const audioBarEl = document.getElementById("audioBar");
+      if (helpIntroTopEl) helpIntroTopEl.classList.toggle("hidden", !isHome);
+      if (audioBarEl) audioBarEl.classList.toggle("hidden", !isHome);
       applyHeaderUI();
       if (state.view === "home") renderHome();
       if (state.view === "file") renderFile();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "docfile-dms-v3ds-cache-v4";
+const CACHE_NAME = "docfile-dms-v3ds-cache-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
